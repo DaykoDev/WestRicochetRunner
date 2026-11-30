@@ -20,7 +20,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
         [SerializeField] private EffectPool _obstacleDestructionEffectPool;
 
         [Header("Obstacle Prefabs")]
-        [SerializeField] private ObstacleEntry[] _entries;
+        [SerializeField] private ObstacleCatalog _catalog;
 
         [Header("Calculators")]
         [SerializeField] private ObstacleHealthCalculator _healthCalculator;
@@ -28,7 +28,10 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         private readonly Dictionary<Obstacle, ComponentPool<Obstacle>> _pools = new();
 
-        public IReadOnlyList<ObstacleEntry> Entries => _entries;
+        public IReadOnlyList<ObstacleEntry> Entries =>
+            _catalog != null
+                ? _catalog.Entries
+                : Array.Empty<ObstacleEntry>();
 
         private void Awake()
         {
@@ -37,13 +40,14 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 _poolContainer = transform;
             }
 
-            if (_entries == null)
+            if (Entries == null || Entries.Count == 0)
             {
-                Debug.LogError("Obstacle entries are not assigned.", this);
-                _entries = Array.Empty<ObstacleEntry>();
+                Debug.LogError("Obstacle catalog is not assigned or is empty.", this);
+
+                return;
             }
 
-            foreach (ObstacleEntry entry in _entries)
+            foreach (ObstacleEntry entry in Entries)
             {
                 if (entry == null ||
                     entry.Prefab == null ||
@@ -57,7 +61,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                     _poolContainer,
                     _prewarmPerType,
                     _maxPerType,
-                    OnObstacleCreated);
+                    InitializeObstacleDependencies);
 
                 pool.Prewarm(_prewarmPerType);
                 _pools.Add(entry.Prefab, pool);
@@ -71,7 +75,8 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             Vector3 position,
             Quaternion rotation,
             Transform parent,
-            float healthMultiplier = 1f)
+            float healthMultiplier = 1f,
+            float playerPower = 1f)
         {
             if (prefab == null)
             {
@@ -95,16 +100,12 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             obstacle.transform.SetParent(parent);
             obstacle.transform.SetPositionAndRotation(position, rotation);
 
-            obstacle.ConfigureForLevel(
+            ConfigureAndRegister(
+                obstacle,
                 level,
                 section,
-                _healthCalculator,
-                healthMultiplier);
-
-            if (_rewardCollector != null)
-            {
-                _rewardCollector.RegisterObstacle(obstacle);
-            }
+                healthMultiplier,
+                playerPower);
 
             return obstacle;
         }
@@ -117,7 +118,27 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             }
         }
 
-        private void OnObstacleCreated(Obstacle obstacle)
+        private void ConfigureAndRegister(
+            Obstacle obstacle,
+            int level,
+            ObstacleSection section,
+            float healthMultiplier,
+            float playerPower)
+        {
+            obstacle.ConfigureForLevel(
+                level,
+                section,
+                _healthCalculator,
+                healthMultiplier,
+                playerPower);
+
+            if (_rewardCollector != null)
+            {
+                _rewardCollector.RegisterObstacle(obstacle);
+            }
+        }
+
+        private void InitializeObstacleDependencies(Obstacle obstacle)
         {
             ObstacleVisualFeedback visualFeedback = obstacle.GetComponent<ObstacleVisualFeedback>();
 

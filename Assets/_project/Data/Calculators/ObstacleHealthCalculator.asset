@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5654df7c3c4a444daae271645a714a0, type: 3}
   m_Name: ObstacleHealthCalculator
   m_EditorClassIdentifier: 
-  _safeCoefficient: 0.75
+  _safeCoefficient: 0.5
   _bonusCoefficient: 0.75
-  _challengeCoefficient: 1.25
+  _challengeCoefficient: 0.75
   _growthChangeLevel: 25
-  _earlyGrowth: 0.1
-  _lateGrowth: 0.12
+  _earlyGrowth: 0.03
+  _lateGrowth: 0.06

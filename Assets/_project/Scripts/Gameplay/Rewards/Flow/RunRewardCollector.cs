@@ -104,6 +104,11 @@ namespace WestRicochet.Gameplay.Rewards.Flow
             _completionRewardGranted = true;
         }
 
+        public void GrantFinalBonusReward(int amount)
+        {
+            AddCollectedCoins(amount);
+        }
+
         private void AddCollectedCoins(int amount)
         {
             if (amount <= 0 || _wallet == null)
@@ -135,7 +140,10 @@ namespace WestRicochet.Gameplay.Rewards.Flow
                 return;
             }
 
-            _dropSpawner.Spawn(reward, obstacle.transform.position);
+            _dropSpawner.Spawn(
+                reward,
+                obstacle.transform.position,
+                obstacle.CoinDropCountMultiplier);
         }
 
         private void OnDropCollected(int amount)

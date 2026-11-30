@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using WestRicochet.Gameplay.Effects;
+using WestRicochet.Gameplay.Obstacles.Calculations;
 using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Obstacles.Types
@@ -17,6 +18,7 @@ namespace WestRicochet.Gameplay.Obstacles.Types
 
         private EffectPool _explosionPool;
         private Collider[] _hitBuffer;
+        private int _currentExplosionDamage;
 
         private void Awake()
         {
@@ -26,6 +28,19 @@ namespace WestRicochet.Gameplay.Obstacles.Types
         public void SetExplosionPool(EffectPool explosionPool)
         {
             _explosionPool = explosionPool;
+        }
+
+        protected override void OnConfiguredForLevel(
+            int level,
+            ObstacleSection section,
+            ObstacleHealthCalculator healthCalculator,
+            float playerPower)
+        {
+            _currentExplosionDamage = healthCalculator.Calculate(
+                _explosionDamage,
+                level,
+                section,
+                playerPower);
         }
 
         protected override void OnDied()
@@ -53,7 +68,7 @@ namespace WestRicochet.Gameplay.Obstacles.Types
                     continue;
                 }
 
-                other.TakeDamage(_explosionDamage);
+                other.TakeDamage(_currentExplosionDamage);
             }
         }
     }

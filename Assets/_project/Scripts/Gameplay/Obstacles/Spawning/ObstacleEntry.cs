@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using WestRicochet.Gameplay.Level.Sections;
 using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Obstacles.Spawning
@@ -15,8 +16,12 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
         [SerializeField] private bool _allowSafe = true;
         [SerializeField] private bool _allowChallenge = true;
 
+        [SerializeField] private TrackSection _introductionSection;
+
         public Obstacle Prefab => _prefab;
         public int Weight => _weight;
+        public int MinLevel => _minLevel;
+        public TrackSection IntroductionSection => _introductionSection;
 
         public bool IsAvailable(int level, ObstacleSection section)
         {

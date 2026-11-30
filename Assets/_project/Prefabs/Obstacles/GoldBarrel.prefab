@@ -377,6 +377,7 @@ MonoBehaviour:
   _baseHealth: 4
   _contactDamage: 1
   _rewardWeight: 5
+  _coinDropCountMultiplier: 5
   _gridSize: {x: 1, y: 1}
 --- !u!114 &2816338247747744511
 MonoBehaviour:

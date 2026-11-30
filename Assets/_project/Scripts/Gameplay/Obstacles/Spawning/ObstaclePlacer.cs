@@ -23,18 +23,17 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
         [SerializeField, Min(1)] private int _maxPlacementAttempts = 200;
 
         private readonly List<Obstacle> _regularObstacles = new();
+        private readonly List<Vector2Int> _availableAnchors = new();
 
         public int PlaceObstacles(
             Transform sectionRoot,
             int level,
             TrackSectionType sectionType,
             int levelSeed,
-            int sectionIndex)
+            int sectionIndex,
+            float playerPower = 1f)
         {
-            if (sectionRoot == null ||
-                _obstacleFactory == null ||
-                _difficultyTiersSettings == null ||
-                _bonusLevelSettings == null)
+            if (sectionRoot == null || _obstacleFactory == null)
             {
                 Debug.LogError("ObstaclePlacer references are missing.", this);
 
@@ -57,98 +56,243 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
             grid.EnsureInitialized();
 
-            int allowedCellCount = grid.AllowedCellCount;
-
-            if (allowedCellCount == 0)
+            if (grid.HasCustomPlacements == false)
             {
                 return 0;
             }
 
-            List<ObstacleEntry> availableEntries = GetAvailableEntries(level, obstacleSection, grid.Size);
+            int randomCellCount = grid.RandomCellCount;
 
-            if (availableEntries.Count == 0)
+            if (randomCellCount > 0 &&
+                ValidateRandomSettings() == false)
             {
                 return 0;
+            }
+
+            if (grid.TryBuildCustomPlacementGrid(
+                out ObstaclePlacementGrid placementGrid,
+                out string error) == false)
+            {
+                Debug.LogError(error, grid);
+                return 0;
+            }
+
+            int placedCount = PlaceFixedObstacles(
+                grid,
+                sectionRoot,
+                level,
+                obstacleSection,
+                playerPower);
+
+            if (randomCellCount == 0)
+            {
+                return placedCount;
+            }
+
+            List<ObstacleEntry> entries = GetAvailableEntries(
+               level,
+               obstacleSection,
+               grid.Size);
+
+            if (entries.Count == 0)
+            {
+                Debug.LogWarning(
+                    $"No available obstacles for random cells " +
+                    $"in '{grid.name}'.",
+                    grid);
+
+                return placedCount;
+            }
+
+            int targetCells = GetTargetCellCount(
+                randomCellCount,
+                sectionType,
+                level);
+
+            if (targetCells == 0)
+            {
+                return placedCount;
             }
 
             System.Random random = new(SectionSeedUtility.Create(levelSeed, sectionIndex));
 
-            bool fillAllCells = _bonusLevelSettings.ShouldFillAllCells(level);
-
-            float density = Mathf.Clamp01(_difficultyTiersSettings.GetSpawnDensity(sectionType, level));
-
-            int targetCells = fillAllCells ? allowedCellCount : Mathf.CeilToInt(allowedCellCount * density);
-
-            ObstaclePlacementGrid placementGrid = new(grid);
-
             int occupiedCells = 0;
-            int placedCount = 0;
 
-            for (int attempt = 0; attempt < _maxPlacementAttempts && occupiedCells < targetCells; attempt++)
+            for (int attempt = 0;
+                 attempt < _maxPlacementAttempts && occupiedCells < targetCells;
+                 attempt++)
             {
-                ObstacleEntry entry = GetRandomEntry(availableEntries, random);
+                Obstacle prefab = GetRandomEntry(entries, random).Prefab;
 
-                Obstacle prefab = entry.Prefab;
-                Vector2Int footprintSize = prefab.GridSize;
+                Vector2Int size = prefab.GridSize;
+                int footprintCells = size.x * size.y;
 
-                Vector2Int anchor;
-
-                if (fillAllCells)
-                {
-                    if (TryFindAvailableAnchor(
-                            grid,
-                            placementGrid,
-                            footprintSize,
-                            out anchor) == false)
-                    {
-                        continue;
-                    }
-                }
-                else
-                {
-                    anchor = new Vector2Int(
-                        random.Next(0, grid.Size.x - footprintSize.x + 1),
-                        random.Next(0, grid.Size.y - footprintSize.y + 1));
-                }
-
-                if (placementGrid.CanPlace(anchor, footprintSize) == false)
+                if (footprintCells > targetCells - occupiedCells)
                 {
                     continue;
                 }
 
-                Vector3 position = grid.GetWorldCenter(anchor, footprintSize);
+                bool foundAnchor = TryFindAvailableRandomAnchor(
+                    grid,
+                    placementGrid,
+                    size,
+                    random,
+                    out Vector2Int anchor);
 
-                Quaternion rotation = grid.transform.rotation;
-
-                Obstacle obstacle = _obstacleFactory.Create(
-                    prefab,
-                    level,
-                    obstacleSection,
-                    position,
-                    rotation,
-                    sectionRoot);
-
-                if (obstacle == null)
+                if (foundAnchor == false ||
+                    TryPlaceObstacle(
+                        prefab,
+                        anchor,
+                        grid,
+                        sectionRoot,
+                        level,
+                        obstacleSection,
+                        playerPower) == false)
                 {
                     continue;
                 }
 
-                _regularObstacles.Add(obstacle);
-                placementGrid.TryOccupy(anchor, footprintSize);
-                occupiedCells += footprintSize.x * footprintSize.y;
+                placementGrid.TryOccupy(anchor, size);
+                occupiedCells += footprintCells;
                 placedCount++;
             }
 
             if (occupiedCells < targetCells)
             {
                 Debug.LogWarning(
-                    $"Obstacle placement incomplete in '{sectionRoot.name}'. " +
-                    $"Target: {targetCells} cells, placed: {occupiedCells} cells, " +
-                    $"obstacles: {placedCount}, attempts: {_maxPlacementAttempts}.",
+                    $"Obstacle placement incomplete in " +
+                    $"'{sectionRoot.name}'. " +
+                    $"Target: {targetCells} of " +
+                    $"{randomCellCount} cells, " +
+                    $"filled: {occupiedCells}, " +
+                    $"attempts: {_maxPlacementAttempts}.",
                     sectionRoot);
             }
 
             return placedCount;
+        }
+
+        private int PlaceFixedObstacles(
+            ObstacleGrid grid,
+            Transform sectionRoot,
+            int level,
+            ObstacleSection section,
+            float playerPower)
+        {
+            int placedCount = 0;
+
+            foreach (ObstacleGridFixedPlacement placement in grid.FixedPlacements)
+            {
+                if (TryPlaceObstacle(
+                    placement.Prefab,
+                    placement.Anchor,
+                    grid,
+                    sectionRoot,
+                    level,
+                    section,
+                    playerPower))
+                {
+                    placedCount++;
+                }
+            }
+
+            return placedCount;
+        }
+
+        private bool TryPlaceObstacle(
+            Obstacle prefab,
+            Vector2Int anchor,
+            ObstacleGrid grid,
+            Transform sectionRoot,
+            int level,
+            ObstacleSection section,
+            float playerPower)
+        {
+            Obstacle obstacle = _obstacleFactory.Create(
+                prefab,
+                level,
+                section,
+                grid.GetWorldCenter(anchor, prefab.GridSize),
+                grid.transform.rotation,
+                sectionRoot,
+                1f,
+                playerPower);
+
+            if (obstacle == null)
+            {
+                return false;
+            }
+
+            _regularObstacles.Add(obstacle);
+            return true;
+        }
+
+        private int GetTargetCellCount(
+            int cellCount,
+            TrackSectionType sectionType,
+            int level)
+        {
+            if (_bonusLevelSettings.ShouldFillAllCells(level))
+            {
+                return cellCount;
+            }
+
+            float density = Mathf.Clamp01(
+                _difficultyTiersSettings.GetSpawnDensity(
+                    sectionType,
+                    level));
+
+            return Mathf.CeilToInt(cellCount * density);
+        }
+
+        private bool ValidateRandomSettings()
+        {
+            if (_difficultyTiersSettings != null && _bonusLevelSettings != null)
+            {
+                return true;
+            }
+
+            Debug.LogError("ObstaclePlacer random placement references " + "are missing.", this);
+
+            return false;
+        }
+
+        private bool TryFindAvailableRandomAnchor(
+            ObstacleGrid grid,
+            ObstaclePlacementGrid placementGrid,
+            Vector2Int size,
+            System.Random random,
+            out Vector2Int anchor)
+        {
+            _availableAnchors.Clear();
+
+            for (int z = 0; z < grid.Size.y; z++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    Vector2Int candidate = new(x, z);
+
+                    if (placementGrid.CanPlace(
+                            candidate,
+                            size) &&
+                        grid.IsRandomFootprint(
+                            candidate,
+                            size))
+                    {
+                        _availableAnchors.Add(candidate);
+                    }
+                }
+            }
+
+            if (_availableAnchors.Count == 0)
+            {
+                anchor = default;
+                return false;
+            }
+
+            anchor = _availableAnchors[random.Next(_availableAnchors.Count)];
+
+            return true;
         }
 
         public bool DistributeRewards(int level, float incomeMultiplier)
@@ -269,30 +413,6 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             }
 
             return entries[entries.Count - 1];
-        }
-
-        private static bool TryFindAvailableAnchor(
-            ObstacleGrid grid,
-            ObstaclePlacementGrid placementGrid,
-            Vector2Int footprintSize,
-            out Vector2Int anchor)
-        {
-            for (int z = 0; z < grid.Size.y; z++)
-            {
-                for (int x = 0; x < grid.Size.x; x++)
-                {
-                    Vector2Int candidate = new(x, z);
-
-                    if (placementGrid.CanPlace(candidate, footprintSize))
-                    {
-                        anchor = candidate;
-                        return true;
-                    }
-                }
-            }
-
-            anchor = default;
-            return false;
         }
     }
 }

@@ -34,7 +34,7 @@ namespace WestRicochet.Infrastructure.Leaderboard
 
         public void RequestAuthorization()
         {
-            _isAuthorized = false;
+            _isAuthorized = true;
             AuthorizationChanged?.Invoke();
         }
 

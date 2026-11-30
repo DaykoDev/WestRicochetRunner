@@ -56,16 +56,25 @@ namespace WestRicochet.Gameplay.Rewards.Currency
             _targetValuePerPickup = Mathf.Max(1, _targetValuePerPickup);
         }
 
-        public void Spawn(int totalValue, Vector3 position)
+        public void Spawn(
+            int totalValue,
+            Vector3 position,
+            int pickupCountMultiplier = 1)
         {
             if (totalValue <= 0 || _pool == null)
             {
                 return;
             }
 
-            int count = Mathf.CeilToInt(totalValue / (float)_targetValuePerPickup);
+            pickupCountMultiplier = Mathf.Max(1, pickupCountMultiplier);
 
-            count = Mathf.Clamp(count, 1, _maxPickupsPerObstacle);
+            int baseCount = Mathf.CeilToInt(totalValue / (float)_targetValuePerPickup);
+
+            int maxCount = _maxPickupsPerObstacle * pickupCountMultiplier;
+
+            int count = baseCount * pickupCountMultiplier;
+
+            count = Mathf.Clamp(count, 1, maxCount);
             count = Mathf.Min(count, totalValue);
 
             int baseValue = totalValue / count;
@@ -74,6 +83,7 @@ namespace WestRicochet.Gameplay.Rewards.Currency
             for (int i = 0; i < count; i++)
             {
                 int value = baseValue + (i < remainder ? 1 : 0);
+
                 CurrencyPickup pickup = _pool.Get();
                 pickup.Launch(this, _player, value, position);
             }

@@ -7,6 +7,19 @@ namespace WestRicochet.Gameplay.Run
     {
         private const float PercentageToFraction = 100f;
 
+        private const float BaseBallDamage = 1f;
+        private const float BaseBouncePower = 1f;
+        private const int FreeBallCountUpgrades = 1;
+
+        private const float CapacityHealthPerExtraUpgrade = 0.2f;
+        private const float DamageHealthExponent = 0.25f;
+        private const float FireRateHealthExponent = 0.25f;
+        private const float BounceHealthExponent = 0.2f;
+
+        private const float BouncePowerPerLevel = 0.5f;
+
+        private const float MaxObstacleHealthMultiplier = 1.5f;
+
         public event Action Changed;
 
         public int BallCountBonus { get; private set; }
@@ -19,6 +32,36 @@ namespace WestRicochet.Gameplay.Run
         public float FireRateMultiplier => 1f + FireRateBonus;
         public float BallSpeedMultiplier => 1f + BallSpeedBonus;
         public float IncomeMultiplier { get; private set; } = 1f;
+
+        public float GetObstacleHealthMultiplier()
+        {
+            float damagePower = MathF.Pow(
+                BaseBallDamage + BallDamageBonus,
+                DamageHealthExponent);
+
+            int scaledBallUpgrades = Math.Max(
+                0,
+                BallCountBonus - FreeBallCountUpgrades);
+
+            float capacityPower =
+                1f + scaledBallUpgrades * CapacityHealthPerExtraUpgrade;
+
+            float fireRatePower = MathF.Pow(
+                FireRateMultiplier,
+                FireRateHealthExponent);
+
+            float bouncePower = MathF.Pow(
+                BaseBouncePower + BounceCountBonus * BouncePowerPerLevel,
+                BounceHealthExponent);
+
+            float multiplier =
+                damagePower *
+                capacityPower *
+                fireRatePower *
+                bouncePower;
+
+            return MathF.Min(MaxObstacleHealthMultiplier, multiplier);
+        }
 
         public void Apply(UpgradeType type, float value)
         {

@@ -36,6 +36,7 @@ namespace WestRicochet.UI.Presenters
 
         public void HandleStateEntered()
         {
+            _screen.ResetCollectedCoins();
             _screen.SetCollectedCoins(_rewardCollector.CollectedThisRun);
             _screen.SetWalletCoins(_wallet.Balance);
 

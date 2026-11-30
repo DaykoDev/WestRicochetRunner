@@ -16,12 +16,13 @@ namespace WestRicochet.Gameplay.Obstacles.Calculations
         [SerializeField, Min(0f)] private float _earlyGrowth = 0.15f;
         [SerializeField, Min(0f)] private float _lateGrowth = 0.1f;
 
-        public int Calculate(int baseHP, int level, ObstacleSection section)
+        public int Calculate(int baseHP, int level, ObstacleSection section, float playerPower = 1f)
         {
             float sectionCoefficient = GetSectionCoefficient(section);
             float growth = CalculateGrowth(level);
+            float powerMultiplier = Mathf.Max(1f, playerPower);
 
-            return Mathf.Max(1, Mathf.RoundToInt(baseHP * sectionCoefficient * growth));
+            return Mathf.Max(1, Mathf.RoundToInt(baseHP * sectionCoefficient * growth * powerMultiplier));
         }
 
         private float CalculateGrowth(int level)

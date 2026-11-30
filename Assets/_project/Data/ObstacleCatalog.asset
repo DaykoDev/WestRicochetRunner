@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13102995b210e6343a451e92ce7d251e, type: 3}
+  m_Name: ObstacleCatalog
+  m_EditorClassIdentifier: 
+  _entries:
+  - _prefab: {fileID: -9149338031722823230, guid: 57ea4b724b057934fb65288174af740b, type: 3}
+    _minLevel: 1
+    _weight: 3
+    _allowSafe: 1
+    _allowChallenge: 1
+    _introductionSection: {fileID: 0}
+  - _prefab: {fileID: 6805178334583621407, guid: 37209c1fe9f0d8e4387ee939821d9692, type: 3}
+    _minLevel: 1
+    _weight: 3
+    _allowSafe: 1
+    _allowChallenge: 1
+    _introductionSection: {fileID: 0}
+  - _prefab: {fileID: 4565276066544996688, guid: ac6f05857e461fa48b84e1b5107bee82, type: 3}
+    _minLevel: 1
+    _weight: 6
+    _allowSafe: 0
+    _allowChallenge: 1
+    _introductionSection: {fileID: 0}
+  - _prefab: {fileID: 6178134849423388952, guid: 26e2861547d526744ab3c4895ddf1490, type: 3}
+    _minLevel: 8
+    _weight: 3
+    _allowSafe: 0
+    _allowChallenge: 1
+    _introductionSection: {fileID: 11400000, guid: b83e10917df306c45b6c73dfe270d252, type: 2}
+  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
+    _minLevel: 12
+    _weight: 2
+    _allowSafe: 1
+    _allowChallenge: 1
+    _introductionSection: {fileID: 11400000, guid: 030851a924a46f246ade3f9b0aedfcd8, type: 2}
+  - _prefab: {fileID: -9149338031722823230, guid: 30cd294be5a339843abc0ddc52d8cb8e, type: 3}
+    _minLevel: 4
+    _weight: 1
+    _allowSafe: 1
+    _allowChallenge: 1
+    _introductionSection: {fileID: 11400000, guid: c8ed7b712763604479e2873432c7c0bb, type: 2}
+  - _prefab: {fileID: 6015596115078887995, guid: ba892fcb29c5950449f070634878c66e, type: 3}
+    _minLevel: 1
+    _weight: 1
+    _allowSafe: 0
+    _allowChallenge: 0
+    _introductionSection: {fileID: 0}
+  - _prefab: {fileID: 4565276066544996688, guid: 95ef1b2d51d232745b942ce1b89485b6, type: 3}
+    _minLevel: 6
+    _weight: 2
+    _allowSafe: 1
+    _allowChallenge: 1
+    _introductionSection: {fileID: 11400000, guid: be61562fd5bb5164e8ceb17aac763c83, type: 2}
+  - _prefab: {fileID: 4565276066544996688, guid: 5855d3c1ed41bab42a967566089dac57, type: 3}
+    _minLevel: 6
+    _weight: 2
+    _allowSafe: 1
+    _allowChallenge: 1
+    _introductionSection: {fileID: 0}
+  - _prefab: {fileID: 4565276066544996688, guid: d0a69446ed7dddd4096d28ffd605e328, type: 3}
+    _minLevel: 6
+    _weight: 2
+    _allowSafe: 0
+    _allowChallenge: 0
+    _introductionSection: {fileID: 0}
+  - _prefab: {fileID: 4565276066544996688, guid: 2120dcfb81ae6f948a393e1ab59673c1, type: 3}
+    _minLevel: 6
+    _weight: 2
+    _allowSafe: 0
+    _allowChallenge: 0
+    _introductionSection: {fileID: 0}

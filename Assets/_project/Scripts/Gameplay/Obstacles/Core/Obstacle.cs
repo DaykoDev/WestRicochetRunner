@@ -11,6 +11,7 @@ namespace WestRicochet.Gameplay.Obstacles.Core
         [SerializeField, Min(1)] private int _baseHealth = 10;
         [SerializeField, Min(1)] private int _contactDamage = 1;
         [SerializeField, Min(0f)] private float _rewardWeight = 1f;
+        [SerializeField, Min(1)] private int _coinDropCountMultiplier = 1;
 
         [Header("Grid")]
         [SerializeField] private Vector2Int _gridSize = Vector2Int.one;
@@ -29,6 +30,7 @@ namespace WestRicochet.Gameplay.Obstacles.Core
         public int CurrentHealth => _currentHealth;
         public int Income => _income;
         public float RewardWeight => _rewardWeight;
+        public int CoinDropCountMultiplier => _coinDropCountMultiplier;
         public bool IsDestroyed => _isDestroyed;
         public Vector2Int GridSize => _gridSize;
 
@@ -42,7 +44,8 @@ namespace WestRicochet.Gameplay.Obstacles.Core
             int level,
             ObstacleSection section,
             ObstacleHealthCalculator healthCalculator,
-            float healthMultiplier = 1f)
+            float healthMultiplier = 1f,
+            float playerPower = 1f)
         {
             if (healthCalculator == null)
             {
@@ -50,10 +53,16 @@ namespace WestRicochet.Gameplay.Obstacles.Core
                 return;
             }
 
-            int baseTargetHealth = healthCalculator.Calculate(_baseHealth, level, section);
+            int baseTargetHealth = healthCalculator.Calculate(_baseHealth, level, section, playerPower);
             int targetHealth = Mathf.Max(1, Mathf.RoundToInt(baseTargetHealth * Mathf.Max(0.01f, healthMultiplier)));
 
             Initialize(targetHealth);
+
+            OnConfiguredForLevel(
+                level,
+                section,
+                healthCalculator,
+                playerPower);
         }
 
         public void SetIncome(int income)
@@ -94,6 +103,14 @@ namespace WestRicochet.Gameplay.Obstacles.Core
         }
 
         protected virtual void OnDied()
+        {
+        }
+
+        protected virtual void OnConfiguredForLevel(
+            int level,
+            ObstacleSection section,
+            ObstacleHealthCalculator healthCalculator,
+            float playerPower)
         {
         }
 

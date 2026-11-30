@@ -5,6 +5,7 @@ using WestRicochet.Gameplay.Level.Runtime;
 using WestRicochet.Gameplay.Level.Sections;
 using WestRicochet.Gameplay.Obstacles.Core;
 using WestRicochet.Gameplay.Obstacles.Spawning;
+using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Gameplay.Run;
 using WestRicochet.Gameplay.Upgrades.Spawning;
 
@@ -19,7 +20,10 @@ namespace WestRicochet.Gameplay.Level.Generation
         [SerializeField] private TrackSection[] _sections;
         [SerializeField] private Transform _generatedRoot;
         [SerializeField] private ObstaclePlacer _obstaclePlacer;
+
+        [SerializeField] private ObstacleIntroductionService _obstacleIntroductionService;
         [SerializeField] private FinalBonusObstaclePlacer _finalBonusObstaclePlacer;
+        [SerializeField] private FinalBonusRewardWheel _finalBonusRewardWheel;
         [SerializeField] private UpgradeGatePlacer _upgradeGatePlacer;
 
         [SerializeField] private DifficultyTiersSettings _difficultyTiers;
@@ -52,7 +56,9 @@ namespace WestRicochet.Gameplay.Level.Generation
         {
             if (_generatedRoot == null ||
                 _obstaclePlacer == null ||
+                _obstacleIntroductionService == null ||
                 _finalBonusObstaclePlacer == null ||
+                _finalBonusRewardWheel == null ||
                 _upgradeGatePlacer == null ||
                 _difficultyTiers == null)
             {
@@ -69,6 +75,8 @@ namespace WestRicochet.Gameplay.Level.Generation
             }
 
             _sequenceBuilder ??= new SectionSequenceBuilder(_sections);
+
+            List<TrackSection> introductions = _obstacleIntroductionService.GetSections(level);
 
             bool usePreparedFirstLevel = level == 1 && _firstLevelSections != null && _firstLevelSections.Length > 0;
 
@@ -98,6 +106,16 @@ namespace WestRicochet.Gameplay.Level.Generation
                 }
             }
 
+            if (_obstacleIntroductionService.TryInsertBeforeFirstSafe(
+                    sequence,
+                    introductions,
+                    level,
+                    out string introductionError) == false)
+            {
+                Debug.LogError(introductionError, this);
+                return false;
+            }
+
             ClearLevel();
             _obstaclePlacer.BeginRun();
 
@@ -106,6 +124,7 @@ namespace WestRicochet.Gameplay.Level.Generation
 
             float trackLength = 0f;
             float incomeMultiplier = modifiers != null ? modifiers.IncomeMultiplier : 1f;
+            float playerPower = modifiers != null ? modifiers.GetObstacleHealthMultiplier() : 1f;
 
             for (int i = 0; i < sequence.Count; i++)
             {
@@ -153,7 +172,7 @@ namespace WestRicochet.Gameplay.Level.Generation
 
                 if (section.Type == TrackSectionType.FinalBonus)
                 {
-                    _finalBonusChest = _finalBonusObstaclePlacer.Place(instance.transform, level);
+                    _finalBonusChest = _finalBonusObstaclePlacer.Place(instance.transform, level, playerPower);
 
                     if (_finalBonusChest == null)
                     {
@@ -170,7 +189,8 @@ namespace WestRicochet.Gameplay.Level.Generation
                         level,
                         section.Type,
                         seed,
-                        i);
+                        i,
+                        playerPower);
                 }
 
                 if (section.Type != TrackSectionType.FinalBonus && section.Type != TrackSectionType.Finish)
@@ -195,6 +215,8 @@ namespace WestRicochet.Gameplay.Level.Generation
 
         public void ClearLevel()
         {
+            _finalBonusRewardWheel?.Cancel();
+
             if (_finalBonusChest != null)
             {
                 _finalBonusChest.Defeated -= OnFinalBonusChestDestroyed;
@@ -252,7 +274,10 @@ namespace WestRicochet.Gameplay.Level.Generation
                 _finalBonusChest = null;
             }
 
-            FinalBonusCompleted?.Invoke();
+            _finalBonusRewardWheel.Play(() =>
+            {
+                FinalBonusCompleted?.Invoke();
+            });
         }
     }
 }

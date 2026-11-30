@@ -100,6 +100,15 @@ namespace WestRicochet.UI.Screens
                 .OnComplete(() => _coinsTween = null);
         }
 
+        public void ResetCollectedCoins()
+        {
+            _coinsTween?.Kill();
+            _coinsTween = null;
+
+            _displayedCoins = 0;
+            _coinsText.text = "+0";
+        }
+
         private void OnMultiplyClicked()
         {
             MultiplyClicked?.Invoke();

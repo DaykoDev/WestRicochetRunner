@@ -1,11 +1,17 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Obstacles.Spawning
 {
     [DisallowMultipleComponent]
     public sealed class ObstacleGrid : MonoBehaviour
     {
+        private static readonly Color SpawnCellColor = new(0.2f, 0.9f, 0.2f, 0.35f);
+        private static readonly Color EmptyCellColor = new(0.9f, 0.2f, 0.2f, 0.25f);
+        private static readonly Color LineColor = new(1f, 1f, 1f, 0.5f);
+
         private const float MinimumCellSize = 0.5f;
         private const float CellVisualScale = 0.96f;
         private const float CellVisualHeight = 0.02f;
@@ -18,45 +24,22 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         [Header("Grid")]
         [SerializeField, Min(MinimumCellSize)] private float _cellSize = 1f;
-        [SerializeField, HideInInspector] private bool[] _allowedCells;
 
-        [Header("Scene View")]
-        [SerializeField] private bool _showGrid = true;
-        [SerializeField] private Color _allowedColor = new(0.2f, 0.9f, 0.2f, 0.35f);
-        [SerializeField] private Color _blockedColor = new(0.9f, 0.2f, 0.2f, 0.12f);
-        [SerializeField] private Color _lineColor = new(1f, 1f, 1f, 0.5f);
+        [Header("Painting")]
+        [SerializeField] private ObstacleCatalog _catalog;
 
-        [SerializeField, HideInInspector]
-        private Vector2Int _size;
+        [SerializeField, HideInInspector] private bool[] _randomCells;
+        [SerializeField, HideInInspector] private List<ObstacleGridFixedPlacement> _fixedPlacements = new();
+        [SerializeField, HideInInspector] private Vector2Int _size;
 
         private Vector3 _gridStart;
 
         public Vector2Int Size => _size;
+        public ObstacleCatalog Catalog => _catalog;
+        public IReadOnlyList<ObstacleGridFixedPlacement> FixedPlacements => _fixedPlacements;
 
-        public int AllowedCellCount
-        {
-            get
-            {
-                if (_size.x <= 0 || _size.y <= 0 ||
-                    _allowedCells == null ||
-                    _allowedCells.Length != _size.x * _size.y)
-                {
-                    return 0;
-                }
-
-                int count = 0;
-
-                for (int i = 0; i < _allowedCells.Length; i++)
-                {
-                    if (_allowedCells[i])
-                    {
-                        count++;
-                    }
-                }
-
-                return count;
-            }
-        }
+        public int RandomCellCount => CountCells(_randomCells);
+        public bool HasCustomPlacements => _fixedPlacements?.Count > 0 || RandomCellCount > 0;
 
         private void Awake()
         {
@@ -65,20 +48,19 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         private void OnValidate()
         {
-            _cellSize = Mathf.Max(MinimumCellSize, _cellSize);
             EnsureInitialized();
         }
 
         private void OnDrawGizmosSelected()
         {
-            if (_showGrid == false || IsFloorAvailable() == false)
+            if (IsFloorAvailable() == false)
             {
                 return;
             }
 
             EnsureInitialized();
 
-            if (_size.x <= 0 || _size.y <= 0)
+            if (HasValidSize(_size) == false)
             {
                 return;
             }
@@ -114,76 +96,275 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
             int requiredLength = newSize.x * newSize.y;
 
-
-            if (_size == newSize &&
-                _allowedCells != null &&
-                _allowedCells.Length == requiredLength)
+            if (_size == newSize && HasValidCells(_randomCells))
             {
                 return;
             }
 
-            bool[] previousCells = _allowedCells;
+            bool[] previousRandomCells = _randomCells;
             Vector2Int previousSize = _size;
 
-            bool hasPreviousGrid =
-                previousCells != null &&
-                previousSize.x > 0 &&
-                previousSize.y > 0 &&
-                previousCells.Length == previousSize.x * previousSize.y;
-
-            if (hasPreviousGrid == false &&
-                previousCells != null &&
-                previousCells.Length == requiredLength)
-            {
-                _size = newSize;
-                return;
-            }
+            bool hasPreviousGrid = HasValidCells(previousRandomCells, previousSize);
 
             _size = newSize;
-            _allowedCells = new bool[requiredLength];
-
-            for (int i = 0; i < _allowedCells.Length; i++)
-            {
-                _allowedCells[i] = true;
-            }
+            _randomCells = new bool[requiredLength];
 
             if (hasPreviousGrid)
             {
-                CopyPreviousCells(previousCells, previousSize);
+                CopyPreviousCells(
+                    previousRandomCells,
+                    previousSize,
+                    _randomCells);
             }
         }
 
-        public bool IsAllowed(Vector2Int cell)
+        public bool IsRandomCell(Vector2Int cell)
         {
-            if (IsInside(cell) == false ||
-                _allowedCells == null ||
-                _allowedCells.Length != _size.x * _size.y)
+            return IsInside(cell) &&
+                HasValidCells(_randomCells) &&
+                _randomCells[GetCellIndex(cell)];
+        }
+
+        public bool IsRandomFootprint(Vector2Int anchor, Vector2Int size)
+        {
+            return CanUseFootprint(anchor, size, true);
+        }
+
+        public bool SetRandomCell(Vector2Int cell, out string error)
+        {
+            if (IsInside(cell) == false)
             {
+                error = $"Cell {cell} is outside the grid.";
                 return false;
             }
 
+            RemoveFixedAt(cell);
+            _randomCells[GetCellIndex(cell)] = true;
 
-            return _allowedCells[GetCellIndex(cell)];
+            error = null;
+            return true;
+        }
+
+        public bool SetFixedObstacle(Obstacle prefab, Vector2Int anchor, out string error)
+        {
+            if (prefab == null)
+            {
+                error = "Obstacle prefab is not assigned.";
+                return false;
+            }
+
+            Vector2Int size = prefab.GridSize;
+
+            if (CanUseFootprint(anchor, size) == false)
+            {
+                error =
+                    $"Cannot place '{prefab.name}' at {anchor}. " +
+                    "Its footprint is outside the grid.";
+
+                return false;
+            }
+
+            for (int z = 0; z < size.y; z++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    ClearCell(new Vector2Int(
+                        anchor.x + x,
+                        anchor.y + z));
+                }
+            }
+
+            _fixedPlacements.Add(new ObstacleGridFixedPlacement(prefab, anchor));
+
+            error = null;
+            return true;
+        }
+
+        public void ClearCell(Vector2Int cell)
+        {
+            if (IsInside(cell) == false)
+            {
+                return;
+            }
+
+            RemoveFixedAt(cell);
+
+            if (HasValidCells(_randomCells))
+            {
+                _randomCells[GetCellIndex(cell)] = false;
+            }
+        }
+
+        public void ClearPlacements()
+        {
+            _fixedPlacements?.Clear();
+
+            if (_randomCells != null)
+            {
+                Array.Clear(_randomCells, 0, _randomCells.Length);
+            }
+        }
+
+        public ObstacleGridFixedPlacement GetFixedPlacementAt(Vector2Int cell)
+        {
+            if (_fixedPlacements == null)
+            {
+                return null;
+            }
+
+            foreach (ObstacleGridFixedPlacement placement in _fixedPlacements)
+            {
+                if (placement != null && placement.ContainsCell(cell))
+                {
+                    return placement;
+                }
+            }
+
+            return null;
+        }
+
+        public bool TryBuildCustomPlacementGrid(out ObstaclePlacementGrid placementGrid, out string error)
+        {
+            placementGrid = null;
+
+            if (HasValidSize(_size) == false)
+            {
+                error = $"ObstacleGrid '{name}' is not initialized.";
+                return false;
+            }
+
+            placementGrid = new ObstaclePlacementGrid(this);
+
+            if (_fixedPlacements != null)
+            {
+                foreach (ObstacleGridFixedPlacement placement in _fixedPlacements)
+                {
+                    if (placement == null || placement.Prefab == null)
+                    {
+                        error = $"ObstacleGrid '{name}' contains an empty fixed placement.";
+                        return false;
+                    }
+
+                    if (placementGrid.TryOccupy(placement.Anchor, placement.Prefab.GridSize) == false)
+                    {
+                        error =
+                            $"Invalid fixed placement of '{placement.Prefab.name}' " +
+                            $"at {placement.Anchor} in '{name}'.";
+
+                        return false;
+                    }
+                }
+            }
+
+            for (int z = 0; z < _size.y; z++)
+            {
+                for (int x = 0; x < _size.x; x++)
+                {
+                    Vector2Int cell = new(x, z);
+
+                    if (IsRandomCell(cell) && placementGrid.CanPlace(cell,Vector2Int.one) == false)
+                    {
+                        error =
+                            $"Random cell {cell} in '{name}' " +
+                            "is covered by a fixed obstacle.";
+
+                        return false;
+                    }
+                }
+            }
+
+            error = null;
+            return true;
         }
 
         public Vector3 GetWorldCenter(Vector2Int anchor, Vector2Int footprintSize)
         {
             if (IsFloorAvailable() == false)
             {
-                throw new InvalidOperationException($"{name}: не назначен пол с MeshFilter и Mesh.");
+                throw new InvalidOperationException(
+                    $"{name}: No floor assigned with a MeshFilter and Mesh.");
             }
 
             Vector3 localCenter = GetLocalCenter(anchor, footprintSize);
-
             return transform.TransformPoint(localCenter);
         }
 
-        private bool IsInside(Vector2Int cell)
+        public bool IsInside(Vector2Int cell)
         {
             return cell.x >= 0 &&
                 cell.y >= 0 &&
                 cell.x < _size.x &&
                 cell.y < _size.y;
+        }
+
+        private bool CanUseFootprint(Vector2Int anchor, Vector2Int size, bool randomOnly = false)
+        {
+            if (size.x < 1 || size.y < 1)
+            {
+                return false;
+            }
+
+            for (int z = 0; z < size.y; z++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    Vector2Int cell = new(
+                        anchor.x + x,
+                        anchor.y + z);
+
+                    bool isValid = randomOnly ? IsRandomCell(cell) : IsInside(cell);
+
+                    if (isValid == false)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private void RemoveFixedAt(Vector2Int cell)
+        {
+            _fixedPlacements?.RemoveAll(
+                placement =>
+                    placement != null &&
+                    placement.ContainsCell(cell));
+        }
+
+        private int CountCells(bool[] cells)
+        {
+            if (HasValidCells(cells) == false)
+            {
+                return 0;
+            }
+
+            int count = 0;
+
+            foreach (bool cell in cells)
+            {
+                if (cell)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private bool HasValidCells(bool[] cells)
+        {
+            return HasValidCells(cells, _size);
+        }
+
+        private static bool HasValidCells(bool[] cells, Vector2Int size)
+        {
+            return HasValidSize(size) && cells != null && cells.Length == size.x * size.y;
+        }
+
+        private static bool HasValidSize(Vector2Int size)
+        {
+            return size.x > 0 && size.y > 0;
         }
 
         private bool IsFloorAvailable()
@@ -218,13 +399,12 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 {
                     for (int z = 0; z < 2; z++)
                     {
-                        Vector3 corner = new Vector3(
-                        x == 0 ? meshMin.x : meshMax.x,
-                        y == 0 ? meshMin.y : meshMax.y,
-                        z == 0 ? meshMin.z : meshMax.z);
+                        Vector3 corner = new(
+                            x == 0 ? meshMin.x : meshMax.x,
+                            y == 0 ? meshMin.y : meshMax.y,
+                            z == 0 ? meshMin.z : meshMax.z);
 
-                        Vector3 gridCorner =
-                        floorToGrid.MultiplyPoint3x4(corner);
+                        Vector3 gridCorner = floorToGrid.MultiplyPoint3x4(corner);
 
                         gridMin = Vector3.Min(gridMin, gridCorner);
                         gridMax = Vector3.Max(gridMax, gridCorner);
@@ -250,11 +430,9 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             return cell.y * _size.x + cell.x;
         }
 
-        private void CopyPreviousCells(
-            bool[] previousCells,
-            Vector2Int previousSize)
+        private void CopyPreviousCells(bool[] previousCells, Vector2Int previousSize, bool[] destination)
         {
-            if (previousCells == null || previousCells.Length == 0)
+            if (previousCells == null)
             {
                 return;
             }
@@ -268,12 +446,10 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 {
                     int previousIndex = z * previousSize.x + x;
 
-                    if (previousIndex >= previousCells.Length)
+                    if (previousIndex < previousCells.Length)
                     {
-                        continue;
+                        destination[z * _size.x + x] = previousCells[previousIndex];
                     }
-
-                    _allowedCells[z * _size.x + x] = previousCells[previousIndex];
                 }
             }
         }
@@ -291,13 +467,16 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 {
                     Vector2Int cell = new(x, z);
 
-                    Gizmos.color = IsAllowed(cell)
-                        ? _allowedColor
-                        : _blockedColor;
+                    bool hasObstacle =
+                        IsRandomCell(cell) ||
+                        GetFixedPlacementAt(cell) != null;
+
+                    Gizmos.color = hasObstacle
+                        ? SpawnCellColor
+                        : EmptyCellColor;
 
                     Vector3 center = GetLocalCenter(cell, Vector2Int.one);
                     center.y += CellVisualCenterOffset;
-
                     Gizmos.DrawCube(center, cellScale);
                 }
             }
@@ -305,7 +484,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         private void DrawLines()
         {
-            Gizmos.color = _lineColor;
+            Gizmos.color = LineColor;
 
             Vector3 start = _gridStart + Vector3.up * LineVisualOffset;
             float width = _size.x * _cellSize;

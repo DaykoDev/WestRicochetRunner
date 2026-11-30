@@ -33,7 +33,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         public IReadOnlyList<Obstacle> PlacedObstacles => _placedObstacles;
 
-        public Obstacle Place(Transform sectionRoot, int level)
+        public Obstacle Place(Transform sectionRoot, int level, float playerPower = 1f)
         {
             if (sectionRoot == null || _obstacleFactory == null)
             {
@@ -81,6 +81,8 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             ObstaclePlacementGrid placementGrid = new(grid);
             Quaternion rotation = grid.transform.rotation;
 
+            float finalPower = Mathf.Sqrt(Mathf.Max(1f, playerPower));
+
             for (int row = 0; row < _finalRowCount; row++)
             {
                 float healthMultiplier =
@@ -108,7 +110,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                         position,
                         rotation,
                         sectionRoot,
-                        healthMultiplier);
+                        healthMultiplier * finalPower);
 
                     if (obstacle == null)
                     {
@@ -138,7 +140,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 chestPosition,
                 rotation,
                 sectionRoot,
-                _finalChestHealthMultiplier);
+                _finalChestHealthMultiplier * finalPower);
         }
 
         public void Clear()

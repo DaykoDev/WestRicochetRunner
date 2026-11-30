@@ -47,7 +47,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 {
                     Vector2Int cell = new(anchor.x + x, anchor.y + z);
 
-                    if (_grid.IsAllowed(cell) == false)
+                    if (_grid.IsInside(cell) == false)
                     {
                         return false;
                     }
