@@ -117,3 +117,7 @@ MonoBehaviour:
     _ru: "\u0420\u0438\u043A\u043E\u0448\u0435\u0442\u044B:"
     _en: 'Ricochets:'
     _tr: 'Sekmeler:'
+  - _key: BonusWheel
+    _ru: "\u041A\u0440\u0443\u0442\u0438\u0442\u044C\t"
+    _en: Spin
+    _tr: "\xC7evirmek"

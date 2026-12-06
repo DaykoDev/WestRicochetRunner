@@ -54,6 +54,9 @@ namespace WestRicochet.Root
             _run.RunState.Entered += OnRunEntered;
             _run.RunState.Exited += _ui.Run.HandleStateExited;
 
+            _run.FinalRewardState.Entered += _ui.FinalReward.HandleStateEntered;
+            _run.FinalRewardState.Exited += _ui.FinalReward.HandleStateExited;
+
             _run.VictoryState.Entered += _ui.Victory.HandleStateEntered;
             _run.VictoryState.Exited += _ui.Victory.HandleStateExited;
 
@@ -76,6 +79,9 @@ namespace WestRicochet.Root
             _run.RunState.Entered -= OnRunEntered;
             _run.RunState.Exited -= _ui.Run.HandleStateExited;
 
+            _run.FinalRewardState.Entered -= _ui.FinalReward.HandleStateEntered;
+            _run.FinalRewardState.Exited -= _ui.FinalReward.HandleStateExited;
+
             _run.VictoryState.Entered -= _ui.Victory.HandleStateEntered;
             _run.VictoryState.Exited -= _ui.Victory.HandleStateExited;
 
@@ -93,6 +99,8 @@ namespace WestRicochet.Root
             _ui.MainMenu.SettingsRequested += _settingsFlow.OpenFromMenu;
             _ui.MainMenu.LeaderboardRequested += _ui.Leaderboard.Show;
 
+            _ui.FinalReward.Completed += _run.GameFlow.CompleteFinalReward;
+
             _ui.Victory.MainMenuRequested += _run.GameFlow.ReturnToMainMenu;
 
             _ui.Defeat.MainMenuRequested += _run.GameFlow.ReturnToMainMenu;
@@ -108,6 +116,8 @@ namespace WestRicochet.Root
             _ui.MainMenu.StartRequested -= _run.GameFlow.StartRun;
             _ui.MainMenu.SettingsRequested -= _settingsFlow.OpenFromMenu;
             _ui.MainMenu.LeaderboardRequested -= _ui.Leaderboard.Show;
+
+            _ui.FinalReward.Completed -= _run.GameFlow.CompleteFinalReward;
 
             _ui.Victory.MainMenuRequested -= _run.GameFlow.ReturnToMainMenu;
 

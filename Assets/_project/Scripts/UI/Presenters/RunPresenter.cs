@@ -106,7 +106,7 @@ namespace WestRicochet.UI.Presenters
 
         private void UpdateProgress()
         {
-            float length = _levelGenerator.TrackLength;
+            float length = _levelGenerator.DistanceToFinish;
 
             float progress = length > 0f ? _trackScroller.DistanceScrolled / length : 0f;
 

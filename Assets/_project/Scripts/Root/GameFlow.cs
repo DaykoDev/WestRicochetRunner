@@ -99,9 +99,30 @@ namespace WestRicochet.Root
             ReturnToMainMenu();
         }
 
+        public void CompleteFinalReward()
+        {
+            if (_isFinalBonusActive == false)
+            {
+                return;
+            }
+
+            WinRun();
+        }
+
         public void CompleteVictoryBonus(int _)
         {
             ReturnToMainMenu();
+        }
+
+        private void WinRun()
+        {
+            ResetFinalBonus();
+
+            _rewardCollector.GrantCompletionReward(_playerProgress.CurrentLevel);
+
+            _playerProgress.CompleteCurrentLevel();
+
+            _stateMachine.Enter<VictoryState>();
         }
 
         public void Dispose()
@@ -170,15 +191,12 @@ namespace WestRicochet.Root
                 return;
             }
 
-            _runState.RequestWin();
+            _stateMachine.Enter<FinalRewardState>();
         }
 
         private void OnRunWon()
         {
-            ResetFinalBonus();
-            _rewardCollector.GrantCompletionReward(_playerProgress.CurrentLevel);
-            _playerProgress.CompleteCurrentLevel();
-            _stateMachine.Enter<VictoryState>();
+            WinRun();
         }
 
         private void OnRunLost()

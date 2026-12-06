@@ -1,18 +1,21 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using WestRicochet.Gameplay.Level.Generation.Environment;
 using WestRicochet.Gameplay.Level.Runtime;
 using WestRicochet.Gameplay.Level.Sections;
 using WestRicochet.Gameplay.Obstacles.Core;
 using WestRicochet.Gameplay.Obstacles.Spawning;
-using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Gameplay.Run;
 using WestRicochet.Gameplay.Upgrades.Spawning;
 
 namespace WestRicochet.Gameplay.Level.Generation
 {
-    public class LevelGenerator : MonoBehaviour
+    public sealed class LevelGenerator : MonoBehaviour
     {
+        private readonly List<GameObject> _spawnedSections = new();
+        private readonly List<FinishTrigger> _finishTriggers = new();
+
         [Header("Prepared First Level")]
         [SerializeField] private TrackSection[] _firstLevelSections;
 
@@ -23,13 +26,10 @@ namespace WestRicochet.Gameplay.Level.Generation
 
         [SerializeField] private ObstacleIntroductionService _obstacleIntroductionService;
         [SerializeField] private FinalBonusObstaclePlacer _finalBonusObstaclePlacer;
-        [SerializeField] private FinalBonusRewardWheel _finalBonusRewardWheel;
         [SerializeField] private UpgradeGatePlacer _upgradeGatePlacer;
 
         [SerializeField] private DifficultyTiersSettings _difficultyTiers;
-
-        private readonly List<GameObject> _spawnedSections = new();
-        private readonly List<FinishTrigger> _finishTriggers = new();
+        [SerializeField] private EnvironmentGenerator _environmentGenerator;
 
         private SectionSequenceBuilder _sequenceBuilder;
         private Vector3 _buildAnchorPosition;
@@ -39,7 +39,7 @@ namespace WestRicochet.Gameplay.Level.Generation
         public event Action Finished;
         public event Action FinalBonusCompleted;
 
-        public float TrackLength { get; private set; }
+        public float DistanceToFinish { get; private set; }
 
         private void Awake()
         {
@@ -52,170 +52,74 @@ namespace WestRicochet.Gameplay.Level.Generation
             ClearLevel();
         }
 
-        public bool BuildLevel(int level, int seed, RunModifiers modifiers)
+        public bool BuildLevel(
+            int level,
+            int seed,
+            RunModifiers modifiers)
         {
-            if (_generatedRoot == null ||
-                _obstaclePlacer == null ||
-                _obstacleIntroductionService == null ||
-                _finalBonusObstaclePlacer == null ||
-                _finalBonusRewardWheel == null ||
-                _upgradeGatePlacer == null ||
-                _difficultyTiers == null)
-            {
-                Debug.LogError("LevelGenerator references are missing.", this);
-
-                return false;
-            }
-
-            if (_sections == null || _sections.Length == 0)
-            {
-                Debug.LogError("Track sections are not assigned.", this);
-
-                return false;
-            }
-
-            _sequenceBuilder ??= new SectionSequenceBuilder(_sections);
-
-            List<TrackSection> introductions = _obstacleIntroductionService.GetSections(level);
-
-            bool usePreparedFirstLevel = level == 1 && _firstLevelSections != null && _firstLevelSections.Length > 0;
-
-            List<TrackSection> sequence;
-
-            if (usePreparedFirstLevel)
-            {
-                sequence = new List<TrackSection>(_firstLevelSections);
-            }
-            else
-            {
-                try
-                {
-                    sequence = _sequenceBuilder.Build(level, seed, _difficultyTiers.GetChallengeBlockCount(level));
-                }
-                catch (ArgumentOutOfRangeException exception)
-                {
-                    Debug.LogError($"Invalid level generation arguments: {exception.Message}", this);
-
-                    return false;
-                }
-                catch (InvalidOperationException exception)
-                {
-                    Debug.LogError($"Failed to build level sequence: {exception.Message}", this);
-
-                    return false;
-                }
-            }
-
-            if (_obstacleIntroductionService.TryInsertBeforeFirstSafe(
-                    sequence,
-                    introductions,
-                    level,
-                    out string introductionError) == false)
-            {
-                Debug.LogError(introductionError, this);
-                return false;
-            }
-
             ClearLevel();
+
+            if (ValidateReferences() == false)
+            {
+                return false;
+            }
+
+            if (TryBuildSequence(
+                    level,
+                    seed,
+                    out List<TrackSection> sequence) == false)
+            {
+                return false;
+            }
+
             _obstaclePlacer.BeginRun();
 
-            Vector3 nextPosition = _buildAnchorPosition;
-            Quaternion nextRotation = _buildAnchorRotation;
-
-            float trackLength = 0f;
-            float incomeMultiplier = modifiers != null ? modifiers.IncomeMultiplier : 1f;
-            float playerPower = modifiers != null ? modifiers.GetObstacleHealthMultiplier() : 1f;
-
-            for (int i = 0; i < sequence.Count; i++)
+            if (_environmentGenerator.BeginLevel(level, seed) == false)
             {
-                TrackSection section = sequence[i];
-
-                GameObject instance = Instantiate(section.Prefab, _generatedRoot);
-                TrackSectionAnchors anchors = instance.GetComponent<TrackSectionAnchors>();
-
-                if (anchors == null || anchors.StartAnchor == null || anchors.EndAnchor == null)
-                {
-                    Debug.LogError($"TrackSection '{section.name}' has missing anchors.", instance);
-                    Destroy(instance);
-                    ClearLevel();
-
-                    return false;
-                }
-
-                AlignSection(instance.transform, anchors.StartAnchor, nextPosition, nextRotation);
-
-                _spawnedSections.Add(instance);
-
-                if (section.Type == TrackSectionType.Finish)
-                {
-                    FinishTrigger finishTrigger = instance.GetComponentInChildren<FinishTrigger>(true);
-
-                    if (finishTrigger == null)
-                    {
-                        Debug.LogError($"FinishTrigger is missing in section '{section.name}'.", instance);
-
-                        ClearLevel();
-
-                        return false;
-                    }
-
-                    trackLength += Vector3.Distance(nextPosition, finishTrigger.transform.position);
-
-                    finishTrigger.Reached += OnFinishReached;
-                    _finishTriggers.Add(finishTrigger);
-                }
-
-                if (section.Type == TrackSectionType.Bonus)
-                {
-                    _upgradeGatePlacer.PlaceGates(instance.transform, seed, i, modifiers);
-                }
-
-                if (section.Type == TrackSectionType.FinalBonus)
-                {
-                    _finalBonusChest = _finalBonusObstaclePlacer.Place(instance.transform, level, playerPower);
-
-                    if (_finalBonusChest == null)
-                    {
-                        ClearLevel();
-                        return false;
-                    }
-
-                    _finalBonusChest.Defeated += OnFinalBonusChestDestroyed;
-                }
-                else
-                {
-                    _obstaclePlacer.PlaceObstacles(
-                        instance.transform,
-                        level,
-                        section.Type,
-                        seed,
-                        i,
-                        playerPower);
-                }
-
-                if (section.Type != TrackSectionType.FinalBonus && section.Type != TrackSectionType.Finish)
-                {
-                    trackLength += Vector3.Distance(nextPosition, anchors.EndAnchor.position);
-                }
-
-                nextPosition = anchors.EndAnchor.position;
-                nextRotation = anchors.EndAnchor.rotation;
+                return FailBuild();
             }
 
-            if (_obstaclePlacer.DistributeRewards(level, incomeMultiplier) == false)
+            if (TrySpawnSections(
+                    sequence,
+                    level,
+                    seed,
+                    modifiers,
+                    out Vector3 trackEndPosition,
+                    out float trackLength) == false)
             {
-                ClearLevel();
-                return false;
+                return FailBuild();
             }
 
-            TrackLength = trackLength;
+            if (_environmentGenerator.GenerateLevel(
+                    _generatedRoot,
+                    _buildAnchorPosition,
+                    trackEndPosition,
+                    level,
+                    seed) == false)
+            {
+                return FailBuild();
+            }
+
+            float incomeMultiplier =
+                modifiers != null
+                    ? modifiers.IncomeMultiplier
+                    : 1f;
+
+            if (_obstaclePlacer.DistributeRewards(
+                    level,
+                    incomeMultiplier) == false)
+            {
+                return FailBuild();
+            }
+
+            DistanceToFinish = trackLength;
 
             return true;
         }
 
         public void ClearLevel()
         {
-            _finalBonusRewardWheel?.Cancel();
+            _environmentGenerator?.ClearLevel();
 
             if (_finalBonusChest != null)
             {
@@ -244,7 +148,249 @@ namespace WestRicochet.Gameplay.Level.Generation
             }
 
             _spawnedSections.Clear();
-            TrackLength = 0f;
+            DistanceToFinish = 0f;
+        }
+
+        private bool ValidateReferences()
+        {
+            if (_generatedRoot == null ||
+                _obstaclePlacer == null ||
+                _obstacleIntroductionService == null ||
+                _finalBonusObstaclePlacer == null ||
+                _upgradeGatePlacer == null ||
+                _difficultyTiers == null ||
+                _environmentGenerator == null)
+            {
+                Debug.LogError(
+                    "LevelGenerator references are missing.",
+                    this);
+
+                return false;
+            }
+
+            if (_sections == null || _sections.Length == 0)
+            {
+                Debug.LogError(
+                    "Track sections are not assigned.",
+                    this);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool TryBuildSequence(
+            int level,
+            int seed,
+            out List<TrackSection> sequence)
+        {
+            sequence = null;
+
+            _sequenceBuilder ??= new SectionSequenceBuilder(_sections);
+
+            List<TrackSection> introductions = _obstacleIntroductionService.GetSections(level);
+
+            bool usePreparedFirstLevel =
+                level == 1 &&
+                _firstLevelSections != null &&
+                _firstLevelSections.Length > 0;
+
+            if (usePreparedFirstLevel)
+            {
+                sequence = new List<TrackSection>(
+                    _firstLevelSections);
+            }
+            else
+            {
+                try
+                {
+                    int challengeBlockCount = _difficultyTiers.GetChallengeBlockCount(level);
+
+                    sequence = _sequenceBuilder.Build(
+                        level,
+                        seed,
+                        challengeBlockCount);
+                }
+                catch (ArgumentOutOfRangeException exception)
+                {
+                    Debug.LogError($"Invalid level generation arguments: {exception.Message}", this);
+
+                    return false;
+                }
+                catch (InvalidOperationException exception)
+                {
+                    Debug.LogError($"Failed to build level sequence: {exception.Message}", this);
+
+                    return false;
+                }
+            }
+
+            if (_obstacleIntroductionService.TryInsertBeforeFirstSafe(
+                    sequence,
+                    introductions,
+                    level,
+                    out string introductionError) == false)
+            {
+                Debug.LogError(introductionError, this);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool TrySpawnSections(
+            IReadOnlyList<TrackSection> sequence,
+            int level,
+            int seed,
+            RunModifiers modifiers,
+            out Vector3 trackEndPosition,
+            out float trackLength)
+        {
+            Vector3 nextPosition = _buildAnchorPosition;
+            Quaternion nextRotation = _buildAnchorRotation;
+
+            trackEndPosition = nextPosition;
+            trackLength = 0f;
+
+            float playerPower =
+                modifiers != null
+                    ? modifiers.GetObstacleHealthMultiplier()
+                    : 1f;
+
+            for (int i = 0; i < sequence.Count; i++)
+            {
+                TrackSection section = sequence[i];
+
+                if (section == null || section.Prefab == null)
+                {
+                    Debug.LogError($"Section at index {i} is null or has no prefab.", this);
+
+                    return false;
+                }
+
+                GameObject instance = Instantiate(section.Prefab, _generatedRoot);
+
+                TrackSectionAnchors anchors = instance.GetComponent<TrackSectionAnchors>();
+
+                if (anchors == null ||
+                    anchors.StartAnchor == null ||
+                    anchors.EndAnchor == null)
+                {
+                    Debug.LogError($"TrackSection '{section.name}' has missing anchors.", instance);
+
+                    Destroy(instance);
+
+                    return false;
+                }
+
+                AlignSection(
+                    instance.transform,
+                    anchors.StartAnchor,
+                    nextPosition,
+                    nextRotation);
+
+                _spawnedSections.Add(instance);
+
+                if (section.Type == TrackSectionType.Finish)
+                {
+                    FinishTrigger finishTrigger = instance.GetComponentInChildren<FinishTrigger>(true);
+
+                    if (finishTrigger == null)
+                    {
+                        Debug.LogError($"FinishTrigger is missing in section '{section.name}'.", instance);
+
+                        return false;
+                    }
+
+                    trackLength += Vector3.Distance(nextPosition, finishTrigger.transform.position);
+
+                    finishTrigger.Reached += OnFinishReached;
+                    _finishTriggers.Add(finishTrigger);
+                }
+
+                if (PlaceSectionContent(
+                        section,
+                        instance,
+                        i,
+                        level,
+                        seed,
+                        modifiers,
+                        playerPower) == false)
+                {
+                    return false;
+                }
+
+                if (section.Type != TrackSectionType.FinalBonus &&
+                    section.Type != TrackSectionType.Finish)
+                {
+                    trackLength += Vector3.Distance(nextPosition, anchors.EndAnchor.position);
+                }
+
+                nextPosition = anchors.EndAnchor.position;
+                nextRotation = anchors.EndAnchor.rotation;
+            }
+
+            trackEndPosition = nextPosition;
+
+            return true;
+        }
+
+        private bool PlaceSectionContent(
+            TrackSection section,
+            GameObject instance,
+            int sectionIndex,
+            int level,
+            int seed,
+            RunModifiers modifiers,
+            float playerPower)
+        {
+            if (section.Type == TrackSectionType.Bonus)
+            {
+                _upgradeGatePlacer.PlaceGates(
+                    instance.transform,
+                    seed,
+                    sectionIndex,
+                    modifiers);
+            }
+
+            if (section.Type == TrackSectionType.FinalBonus)
+            {
+                _finalBonusChest =
+                    _finalBonusObstaclePlacer.Place(
+                        instance.transform,
+                        level,
+                        playerPower);
+
+                if (_finalBonusChest == null)
+                {
+                    Debug.LogError($"Failed to place FinalBonus chest in section '{section.name}'.", instance);
+
+                    return false;
+                }
+
+                _finalBonusChest.Defeated += OnFinalBonusChestDestroyed;
+
+                return true;
+            }
+
+            _obstaclePlacer.PlaceObstacles(
+                instance.transform,
+                level,
+                section.Type,
+                seed,
+                sectionIndex,
+                playerPower);
+
+            return true;
+        }
+
+        private bool FailBuild()
+        {
+            ClearLevel();
+
+            return false;
         }
 
         private static void AlignSection(
@@ -268,16 +414,16 @@ namespace WestRicochet.Gameplay.Level.Generation
 
         private void OnFinalBonusChestDestroyed(Obstacle chest)
         {
-            if (_finalBonusChest != null)
+            if (chest != _finalBonusChest)
             {
-                _finalBonusChest.Defeated -= OnFinalBonusChestDestroyed;
-                _finalBonusChest = null;
+                return;
             }
 
-            _finalBonusRewardWheel.Play(() =>
-            {
-                FinalBonusCompleted?.Invoke();
-            });
+            _finalBonusChest.Defeated -= OnFinalBonusChestDestroyed;
+
+            _finalBonusChest = null;
+
+            FinalBonusCompleted?.Invoke();
         }
     }
 }

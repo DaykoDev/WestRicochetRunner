@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6128ed0cbda0034495c8b554f7d32f7, type: 3}
+  m_Name: FinalRewardWheelSettings
+  m_EditorClassIdentifier: 
+  _smallSegmentColor: {r: 0.96981126, g: 0.791255, b: 0.46660727, a: 1}
+  _mediumSegmentColor: {r: 0.9622642, g: 0.53604054, b: 0.23058024, a: 1}
+  _hugeSegmentColor: {r: 0.98823535, g: 0.77647066, b: 0.015686275, a: 1}
+  _segmentGapAngle: 2
+  _separatorColor: {r: 0.25, g: 0.09, b: 0.03, a: 1}
+  _rewardTextColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  _rewardFontSize: 58
+  _rewardFontSizeMin: 18
+  _rewardFont: {fileID: 11400000, guid: 02fea1fb776e0ad43a5e684a1ab0ce9e, type: 2}
+  _rewardFontStyle: 1
+  _labelRadiusRatio: 0.3
+  _labelWidthRatio: 0.28
+  _labelHeightRatio: 1.4
+  _fallbackWheelDiameter: 500
+  _fullTurns: 5
+  _spinDuration: 7
+  _spinEase: 12

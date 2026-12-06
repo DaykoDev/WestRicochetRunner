@@ -41,6 +41,8 @@ namespace WestRicochet.Root
                 meta.Upgrades,
                 sceneReferences.RunRewardCollector);
 
+            FinalRewardState = new FinalRewardState();
+
             MainMenuState = new MainMenuState(RunState, meta.Upgrades);
 
             VictoryState = new VictoryState();
@@ -52,6 +54,7 @@ namespace WestRicochet.Root
                 BootstrapState,
                 MainMenuState,
                 RunState,
+                FinalRewardState,
                 VictoryState,
                 DefeatState,
                 PausedState
@@ -80,6 +83,7 @@ namespace WestRicochet.Root
         public BootstrapState BootstrapState { get; }
         public MainMenuState MainMenuState { get; }
         public RunState RunState { get; }
+        public FinalRewardState FinalRewardState { get; }
         public VictoryState VictoryState { get; }
         public DefeatState DefeatState { get; }
         public PausedState PausedState { get; }

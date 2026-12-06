@@ -16,7 +16,7 @@ MonoBehaviour:
   _midMaxLevel: 25
   _earlyChallengeBlocks: 1
   _midChallengeBlocks: 2
-  _highChallengeBlocks: 3
+  _highChallengeBlocks: 1
   _safeEarly: 0.35
   _safeMid: 0.5
   _safeHigh: 0.8

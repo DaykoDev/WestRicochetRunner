@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af65c1a77ecc28449934cef4f63fc04f, type: 3}
+  m_Name: EnvironmentGenerationSettings
+  m_EditorClassIdentifier: 
+  _biomes:
+  - _name: Desert
+    _minLevel: 1
+    _floorMaterial: {fileID: 2100000, guid: bf35c563a79f69645aace2779a46f0e3, type: 2}
+    _props:
+    - _prefab: {fileID: 1411393140427520, guid: 02a27cb452133aa448c4f00d5cbcc970, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1441814490189564, guid: d747202ea6f675b4eb32ad68c0653e12, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1572679493239896, guid: 633ab5ec00ad824469f6693f3ce5c465, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1399173898403038, guid: a126b83c73b13e145b17de22291673ba, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1108273795509818, guid: ecc1cc78b9d0b804b92a9257849e13b8, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1310779521058254, guid: 9aec34fa05c340d4f8a0e054ceb6caef, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1526102519333160, guid: 9f039e88bbdc6e74ebbb88fc55930cec, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1291853272559926, guid: 764d33c6f0ef8bf4dbce1c6d4c521f8f, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1111049777226348, guid: 1cfec21517f81be4babf3d232d1a7ba0, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1002647891417364, guid: d00fd0fbf60688e4495989550fd0a1c3, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1892771699552604, guid: a750c11772e2eeb4fa5739b47d270d30, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+    - _prefab: {fileID: 1368931990677380, guid: b7c9c9ad509cb3646bfba29c0db5ec85, type: 3}
+      _minLevel: 1
+      _selectionWeight: 2
+    - _prefab: {fileID: 1264081760081024, guid: e4fc0b00e93a7c7499377d664517a6df, type: 3}
+      _minLevel: 1
+      _selectionWeight: 2
+    - _prefab: {fileID: 1300274966399296, guid: 13215afb49d65ba44991654113b97774, type: 3}
+      _minLevel: 1
+      _selectionWeight: 2
+    - _prefab: {fileID: 1811868668722942, guid: 429f3bf3b00207248ab54b24c7e9d186, type: 3}
+      _minLevel: 1
+      _selectionWeight: 2
+    - _prefab: {fileID: 1083478828240752, guid: facbe88c37f60424ab5e3cc6c5d1fc90, type: 3}
+      _minLevel: 1
+      _selectionWeight: 2
+    _layout:
+      _sideGroundWidth: 20
+      _blockLength: 12
+      _minPropsPerBlock: 2
+      _maxPropsPerBlock: 5
+      _propJitter: 0.45
+      _propTrackClearance: 1.5
+      _propOuterMargin: 1
+      _propBandWidth: 2
+      _propSurfaceOffset: -0.5
+      _randomYaw: 1
+      _propScaleRange: {x: 0.85, y: 1.15}
+    _overrideLighting: 1
+    _lighting:
+      _color: {r: 1, g: 0.93333334, b: 0.7490196, a: 1}
+      _intensity: 1.1
+  - _name: Town
+    _minLevel: 0
+    _floorMaterial: {fileID: 0}
+    _props: []
+    _layout:
+      _sideGroundWidth: 0
+      _blockLength: 0
+      _minPropsPerBlock: 0
+      _maxPropsPerBlock: 0
+      _propJitter: 0
+      _propTrackClearance: 0
+      _propOuterMargin: 0
+      _propBandWidth: 0
+      _propSurfaceOffset: 0
+      _randomYaw: 0
+      _propScaleRange: {x: 0, y: 0}
+    _overrideLighting: 0
+    _lighting:
+      _color: {r: 0, g: 0, b: 0, a: 0}
+      _intensity: 0
+  - _name: Canyon
+    _minLevel: 0
+    _floorMaterial: {fileID: 0}
+    _props: []
+    _layout:
+      _sideGroundWidth: 0
+      _blockLength: 0
+      _minPropsPerBlock: 0
+      _maxPropsPerBlock: 0
+      _propJitter: 0
+      _propTrackClearance: 0
+      _propOuterMargin: 0
+      _propBandWidth: 0
+      _propSurfaceOffset: 0
+      _randomYaw: 0
+      _propScaleRange: {x: 0, y: 0}
+    _overrideLighting: 0
+    _lighting:
+      _color: {r: 0, g: 0, b: 0, a: 0}
+      _intensity: 0
+  _randomBiomeFromLevel: 30
+  _floorMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  _trackWidth: 11
+  _floorSurfaceOffset: -0.5
+  _floorLengthOverlap: 0.1
+  _floorStartPadding: 10
+  _noEffectWeight: 3
+  _effects:
+  - _name: Dust
+    _prefab: {fileID: 1821245385857904, guid: b2eb36ae51b3b3b43bb9858ab8cc58e4, type: 3}
+    _minLevel: 1
+    _selectionWeight: 0
+    _followTarget: 0
+    _targetOffset: {x: -20, y: 2, z: 3}
+    _overrideLighting: 1
+    _lighting:
+      _color: {r: 1, g: 0.6313726, b: 0, a: 1}
+      _intensity: 1.5

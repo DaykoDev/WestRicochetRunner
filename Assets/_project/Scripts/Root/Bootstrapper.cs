@@ -1,12 +1,23 @@
+using DG.Tweening;
 using UnityEngine;
 
 namespace WestRicochet.Root
 {
     public class Bootstrapper : MonoBehaviour
     {
+        private const int TweenersCapacity = 500;
+        private const int SequencesCapacity = 250;
+
         [SerializeField] private SceneReferences _sceneReferences;
 
         private CompositionRoot _compositionRoot;
+
+        private void Awake()
+        {
+            DOTween.SetTweensCapacity(
+                tweenersCapacity: TweenersCapacity,
+                sequencesCapacity: SequencesCapacity);
+        }
 
         private void Start()
         {

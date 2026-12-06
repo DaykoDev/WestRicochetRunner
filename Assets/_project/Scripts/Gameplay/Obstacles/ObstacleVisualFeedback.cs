@@ -54,6 +54,8 @@ namespace WestRicochet.Gameplay.Obstacles
 
         private void OnDisable()
         {
+            StopHitAnimation();
+
             if (_obstacle == null)
             {
                 return;

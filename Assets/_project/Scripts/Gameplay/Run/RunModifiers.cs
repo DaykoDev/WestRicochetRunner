@@ -12,13 +12,12 @@ namespace WestRicochet.Gameplay.Run
         private const int FreeBallCountUpgrades = 1;
 
         private const float CapacityHealthPerExtraUpgrade = 0.2f;
-        private const float DamageHealthExponent = 0.25f;
         private const float FireRateHealthExponent = 0.25f;
         private const float BounceHealthExponent = 0.2f;
+        private const float DamageHealthExponent = 0.5f;
+        private const float MaxSecondaryHealthMultiplier = 1.25f;
 
         private const float BouncePowerPerLevel = 0.5f;
-
-        private const float MaxObstacleHealthMultiplier = 1.5f;
 
         public event Action Changed;
 
@@ -35,32 +34,42 @@ namespace WestRicochet.Gameplay.Run
 
         public float GetObstacleHealthMultiplier()
         {
-            float damagePower = MathF.Pow(
-                BaseBallDamage + BallDamageBonus,
-                DamageHealthExponent);
+            float damageRatio = (BaseBallDamage + BallDamageBonus) / BaseBallDamage;
+
+            float damageHealthMultiplier = MathF.Pow(damageRatio, DamageHealthExponent);
 
             int scaledBallUpgrades = Math.Max(
                 0,
                 BallCountBonus - FreeBallCountUpgrades);
 
             float capacityPower =
-                1f + scaledBallUpgrades * CapacityHealthPerExtraUpgrade;
+                1f +
+                scaledBallUpgrades *
+                CapacityHealthPerExtraUpgrade;
 
             float fireRatePower = MathF.Pow(
                 FireRateMultiplier,
                 FireRateHealthExponent);
 
             float bouncePower = MathF.Pow(
-                BaseBouncePower + BounceCountBonus * BouncePowerPerLevel,
+                BaseBouncePower +
+                BounceCountBonus * BouncePowerPerLevel,
                 BounceHealthExponent);
 
-            float multiplier =
-                damagePower *
+            float secondaryMultiplier =
                 capacityPower *
                 fireRatePower *
                 bouncePower;
 
-            return MathF.Min(MaxObstacleHealthMultiplier, multiplier);
+            float secondaryHealthMultiplier = MathF.Min(
+                MaxSecondaryHealthMultiplier,
+                secondaryMultiplier);
+
+            float multiplier =
+                damageHealthMultiplier *
+                secondaryHealthMultiplier;
+
+            return MathF.Max(1f, multiplier);
         }
 
         public void Apply(UpgradeType type, float value)

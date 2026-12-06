@@ -26,6 +26,13 @@ namespace WestRicochet.Root
                 sceneReferences.LevelGenerator,
                 sceneReferences.BallQueue);
 
+            FinalReward = new FinalRewardPresenter(
+                sceneReferences.FinalRewardScreen,
+                sceneReferences.RunRewardCollector,
+                meta.Progress,
+                sceneReferences.LevelEconomySettings,
+                sceneReferences.FinalRewardWheelSettings);
+
             Victory = new VictoryPresenter(
                 sceneReferences.VictoryScreen,
                 sceneReferences.RunRewardCollector,
@@ -45,6 +52,7 @@ namespace WestRicochet.Root
 
         public MainMenuPresenter MainMenu { get; }
         public RunPresenter Run { get; }
+        public FinalRewardPresenter FinalReward { get; }
         public VictoryPresenter Victory { get; }
         public DefeatPresenter Defeat { get; }
         public SettingsPresenter Settings { get; }
@@ -55,6 +63,7 @@ namespace WestRicochet.Root
             Leaderboard.Dispose();
             Settings.Dispose();
             Defeat.Dispose();
+            FinalReward.Dispose();
             Victory.Dispose();
             Run.Dispose();
             MainMenu.Dispose();
