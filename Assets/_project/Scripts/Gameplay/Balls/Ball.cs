@@ -4,7 +4,6 @@ using WestRicochet.Gameplay.Balls.Collision;
 using WestRicochet.Gameplay.Balls.Feedback;
 using WestRicochet.Gameplay.Balls.Movement;
 using WestRicochet.Gameplay.Effects;
-using WestRicochet.Gameplay.Rewards;
 using WestRicochet.Infrastructure.Pooling;
 
 namespace WestRicochet.Gameplay.Balls
@@ -97,6 +96,11 @@ namespace WestRicochet.Gameplay.Balls
         public void SetEffectPool(EffectPool effectPool)
         {
             _returnFeedback.SetEffectPool(effectPool);
+        }
+
+        public void SetExplosionEffectPool(EffectPool effectPool)
+        {
+            _movement.SetExplosionEffectPool(effectPool);
         }
 
         public void SetRainbowVisual(bool isEnabled)

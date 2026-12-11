@@ -422,6 +422,7 @@ GameObject:
   - component: {fileID: 4939141259033580580}
   - component: {fileID: 2860023724115067078}
   - component: {fileID: 6329652355398340667}
+  - component: {fileID: 8434895488143901037}
   m_Layer: 0
   m_Name: Safe_12_2
   m_TagString: Untagged
@@ -508,3 +509,19 @@ MonoBehaviour:
   - _prefab: {fileID: 4565276066544996688, guid: 5855d3c1ed41bab42a967566089dac57, type: 3}
     _anchor: {x: 3, y: 7}
   _size: {x: 6, y: 10}
+--- !u!114 &8434895488143901037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8233320011372841500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 889f3628f550ca74cbe4a63d27148322, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _trackRenderer: {fileID: 5953525629590655999}
+  _curbRenderers:
+  - {fileID: 1624248480456013960}
+  - {fileID: 4925165460905436566}

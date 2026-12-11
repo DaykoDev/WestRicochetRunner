@@ -486,6 +486,7 @@ GameObject:
   - component: {fileID: 4939141259033580580}
   - component: {fileID: 5220381957363636469}
   - component: {fileID: 4324107773409841688}
+  - component: {fileID: 1850096805473381870}
   m_Layer: 0
   m_Name: Bonus
   m_TagString: Untagged
@@ -541,6 +542,22 @@ MonoBehaviour:
   _points:
   - {fileID: 8645787162551429841}
   - {fileID: 1234558918392046252}
+--- !u!114 &1850096805473381870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8233320011372841500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 889f3628f550ca74cbe4a63d27148322, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _trackRenderer: {fileID: 5953525629590655999}
+  _curbRenderers:
+  - {fileID: 1624248480456013960}
+  - {fileID: 4925165460905436566}
 --- !u!1 &8781234828783183616
 GameObject:
   m_ObjectHideFlags: 0

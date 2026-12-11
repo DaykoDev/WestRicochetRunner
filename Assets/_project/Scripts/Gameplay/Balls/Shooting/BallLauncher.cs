@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using WestRicochet.Gameplay.Player.Shooting;
 using WestRicochet.Gameplay.Run;
@@ -20,6 +21,14 @@ namespace WestRicochet.Gameplay.Balls.Shooting
         [Header("Base Stats")]
         [SerializeField] private BallStats _ballStats;
 
+        [Header("Explosive Balls")]
+        [SerializeField, Min(0f)] private float _explosionRadius = 2.5f;
+
+        [Header("Fan Fire")]
+        [SerializeField, Range(0f, 89f)] private float _fanFireAngle = 15f;
+
+        private readonly List<Ball> _volleyBalls = new();
+
         private RunModifiers _runModifiers;
         private bool _isDualWieldEnabled;
         private bool _useSecondaryNext;
@@ -34,6 +43,10 @@ namespace WestRicochet.Gameplay.Balls.Shooting
             {
                 BallStats stats = _ballStats;
 
+                stats.Behavior = BallBehavior.Normal;
+                stats.ExplosionRadius = 0f;
+                stats.ExplosionDamage = 0;
+
                 if (_runModifiers == null)
                 {
                     return stats;
@@ -42,6 +55,15 @@ namespace WestRicochet.Gameplay.Balls.Shooting
                 stats.Damage += _runModifiers.BallDamageBonus;
                 stats.Speed *= _runModifiers.BallSpeedMultiplier;
                 stats.MaxBounces += _runModifiers.BounceCountBonus;
+                stats.Behavior = _runModifiers.ActiveBallBehavior;
+
+                bool isExplosive = (stats.Behavior & BallBehavior.Explosive) != 0;
+
+                if (isExplosive)
+                {
+                    stats.ExplosionRadius = _explosionRadius;
+                    stats.ExplosionDamage = stats.Damage;
+                }
 
                 return stats;
             }
@@ -122,7 +144,15 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
             Vector3 velocity = GetLaunchVelocity(out BallStats stats);
 
-            bool hasFired = TryLaunchSingle(firePosition, velocity, stats);
+            int projectileCount = _runModifiers != null
+                ? _runModifiers.FanFireProjectileCount
+                : 1;
+
+            bool hasFired = TryLaunchVolley(
+                firePosition,
+                velocity,
+                stats,
+                projectileCount);
 
             if (hasFired == false)
             {
@@ -159,23 +189,101 @@ namespace WestRicochet.Gameplay.Balls.Shooting
             _ballQueue.Reset();
         }
 
-        private bool TryLaunchSingle(Vector3 position, Vector3 velocity, BallStats stats)
+        private bool TryLaunchVolley(
+            Vector3 position,
+            Vector3 velocity,
+            BallStats stats,
+            int projectileCount)
         {
-            if (_ballQueue.TryGetBall(out Ball ball) == false)
+            if (projectileCount <= 0 ||
+                _ballQueue.AvailableCount < projectileCount)
             {
                 return false;
             }
 
-            ball.SetRainbowVisual(_isRainbowVisualEnabled);
+            _volleyBalls.Clear();
 
-            if (ball.Launch(position, velocity, stats))
+            for (int i = 0; i < projectileCount; i++)
             {
-                return true;
+                if (_ballQueue.TryGetBall(out Ball ball))
+                {
+                    _volleyBalls.Add(ball);
+                    continue;
+                }
+
+                ReleaseVolley();
+                return false;
             }
 
-            _ballQueue.ReleaseBall(ball);
+            bool hasFired = true;
 
-            return false;
+            for (int i = 0; i < _volleyBalls.Count; i++)
+            {
+                Ball ball = _volleyBalls[i];
+
+                float angle = GetProjectileAngle(
+                    i,
+                    projectileCount);
+
+                Vector3 projectileVelocity =
+                    Quaternion.AngleAxis(
+                        angle,
+                        Vector3.up) * velocity;
+
+                PrepareBall(ball);
+
+                if (ball.Launch(
+                        position,
+                        projectileVelocity,
+                        stats) == false)
+                {
+                    hasFired = false;
+                }
+            }
+
+            if (hasFired == false)
+            {
+                ReleaseVolley();
+                return false;
+            }
+
+            _volleyBalls.Clear();
+            return true;
+        }
+
+        private float GetProjectileAngle(
+            int projectileIndex,
+            int projectileCount)
+        {
+            if (projectileCount <= 1)
+            {
+                return 0f;
+            }
+
+            float centeredIndex =
+                projectileIndex -
+                (projectileCount - 1) * 0.5f;
+
+            return centeredIndex * _fanFireAngle;
+        }
+
+        private void PrepareBall(Ball ball)
+        {
+            ball.SetRainbowVisual(
+                _isRainbowVisualEnabled);
+        }
+
+        private void ReleaseVolley()
+        {
+            foreach (Ball ball in _volleyBalls)
+            {
+                if (ball != null)
+                {
+                    _ballQueue.ReleaseBall(ball);
+                }
+            }
+
+            _volleyBalls.Clear();
         }
     }
 }

@@ -11,6 +11,7 @@ namespace WestRicochet.Gameplay.Rewards.FinalBonus
         private const float SmallRewardMultiplier = 0.5f;
         private const float MediumRewardMultiplier = 2f;
         private const float HugeRewardMultiplier = 5f;
+        private const int RewardRoundingStep = 10;
 
         public static FinalRewardData[] Create(int baseReward, int rewardCount)
         {
@@ -101,14 +102,20 @@ namespace WestRicochet.Gameplay.Rewards.FinalBonus
 
         private static int CalculateReward(int baseReward, float multiplier)
         {
-            double reward = Math.Max(0, baseReward) * (double)Mathf.Max(0f, multiplier);
+            double reward =
+                Math.Max(0, baseReward) *
+                (double)Mathf.Max(0f, multiplier);
 
-            if (reward >= int.MaxValue)
+            double roundedReward =
+                Math.Ceiling(reward / RewardRoundingStep) *
+                RewardRoundingStep;
+
+            if (roundedReward >= int.MaxValue)
             {
                 return int.MaxValue;
             }
 
-            return (int)Math.Round(reward, MidpointRounding.AwayFromZero);
+            return (int)roundedReward;
         }
     }
 }

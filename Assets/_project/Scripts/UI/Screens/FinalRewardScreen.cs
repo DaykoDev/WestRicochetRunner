@@ -1,7 +1,6 @@
 using DG.Tweening;
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,29 +13,21 @@ namespace WestRicochet.UI.Screens
             Hidden,
             WaitingForSpin,
             Spinning,
-            ShowingResult
+            ShowingResult,
+            WaitingForAd
         }
 
         [Header("References")]
         [SerializeField] private FinalRewardWheelView _wheel;
+        [SerializeField] private FinalRewardResultView _resultView;
+        [SerializeField] private FinalRewardGlowView _glowView;
         [SerializeField] private Button _spinButton;
-        [SerializeField] private TMP_Text _resultText;
 
         [Header("Spin")]
         [SerializeField, Min(0f)] private float _resultDelay = 1f;
 
-        [Header("Glow")]
-        [SerializeField] private RectTransform _glow;
-        [SerializeField] private Image _glowImage;
-        [SerializeField, Min(0.1f)] private float _glowPulseDuration = 0.8f;
-        [SerializeField, Range(0f, 1f)] private float _glowMinAlpha = 0.35f;
-        [SerializeField, Range(0f, 1f)] private float _glowMaxAlpha = 0.8f;
-
         private IReadOnlyList<FinalRewardViewData> _rewards;
-
         private Sequence _spinSequence;
-        private Sequence _glowSequence;
-        private Tween _resultTween;
 
         private ScreenState _state = ScreenState.Hidden;
 
@@ -49,11 +40,20 @@ namespace WestRicochet.UI.Screens
         public event Action Hidden;
         public event Action AnimationCompleted;
 
+        public event Action ContinueRequested;
+        public event Action RetryRequested;
+
         private void OnEnable()
         {
             if (_spinButton != null)
             {
                 _spinButton.onClick.AddListener(OnSpinClicked);
+            }
+
+            if (_resultView != null)
+            {
+                _resultView.ContinueRequested += OnContinueRequested;
+                _resultView.RetryRequested += OnRetryRequested;
             }
         }
 
@@ -62,6 +62,12 @@ namespace WestRicochet.UI.Screens
             if (_spinButton != null)
             {
                 _spinButton.onClick.RemoveListener(OnSpinClicked);
+            }
+
+            if (_resultView != null)
+            {
+                _resultView.ContinueRequested -= OnContinueRequested;
+                _resultView.RetryRequested -= OnRetryRequested;
             }
 
             StopAnimations();
@@ -86,12 +92,12 @@ namespace WestRicochet.UI.Screens
             _state = ScreenState.WaitingForSpin;
 
             _wheel.ResetRotation();
-            _resultText.text = string.Empty;
+            _resultView.Clear();
 
             _spinButton.gameObject.SetActive(true);
             _spinButton.interactable = true;
 
-            StartGlow();
+            _glowView.StartGlow();
 
             Shown?.Invoke();
 
@@ -105,27 +111,67 @@ namespace WestRicochet.UI.Screens
             _state = ScreenState.Hidden;
             _rewards = null;
 
+            if (_resultView != null)
+            {
+                _resultView.HideActions();
+            }
+
             Hidden?.Invoke();
 
             gameObject.SetActive(false);
         }
-        public void Spin(int selectedIndex)
+        public void Spin(int selectedIndex, int displayedTotalReward)
         {
             if (_state != ScreenState.WaitingForSpin)
             {
                 return;
             }
 
-            if (selectedIndex < 0 || selectedIndex >= _rewards.Count)
+            if (IsValidRewardIndex(selectedIndex) == false)
             {
                 Debug.LogError("Invalid final reward index.", this);
 
                 return;
             }
 
-            int reward = Mathf.Max(0, _rewards[selectedIndex].Amount);
+            StartSpin(selectedIndex, displayedTotalReward);
+        }
 
-            StartSpin(selectedIndex, reward);
+        public void SpinAgain(int selectedIndex, int displayedTotalReward)
+        {
+            if (_state != ScreenState.ShowingResult &&
+                _state != ScreenState.WaitingForAd)
+            {
+                return;
+            }
+
+            if (IsValidRewardIndex(selectedIndex) == false)
+            {
+                Debug.LogError("Invalid final reward index.", this);
+
+                return;
+            }
+
+            _resultView.Clear();
+
+            _state = ScreenState.WaitingForSpin;
+
+            _glowView.StartGlow();
+
+            Spin(selectedIndex, displayedTotalReward);
+        }
+
+        public void ShowResultActions(bool canRetry)
+        {
+            if (_state != ScreenState.ShowingResult &&
+                _state != ScreenState.WaitingForAd)
+            {
+                return;
+            }
+
+            _state = ScreenState.ShowingResult;
+
+            _resultView.ShowActions(canRetry);
         }
 
         private void OnSpinClicked()
@@ -138,12 +184,40 @@ namespace WestRicochet.UI.Screens
             SpinRequested?.Invoke();
         }
 
-        private void StartSpin( int selectedIndex, int selectedReward)
+        private void OnContinueRequested()
+        {
+            if (_state != ScreenState.ShowingResult)
+            {
+                return;
+            }
+
+            _resultView.SetActionsInteractable(false);
+
+            ContinueRequested?.Invoke();
+        }
+
+        private void OnRetryRequested()
+        {
+            if (_state != ScreenState.ShowingResult)
+            {
+                return;
+            }
+
+            _state = ScreenState.WaitingForAd;
+
+            _resultView.SetActionsInteractable(false);
+
+            RetryRequested?.Invoke();
+        }
+
+        private void StartSpin(int selectedIndex, int displayedTotalReward)
         {
             _state = ScreenState.Spinning;
 
             _spinButton.interactable = false;
             _spinButton.gameObject.SetActive(false);
+
+            _resultView.HideActions();
 
             SpinStarted?.Invoke();
 
@@ -152,44 +226,31 @@ namespace WestRicochet.UI.Screens
             _spinSequence.Append(
                 _wheel.Spin(
                     selectedIndex,
-                     _rewards.Count,
+                    _rewards.Count,
                     () => SpinTick?.Invoke()));
 
             _spinSequence.AppendCallback(() =>
             {
                 _state = ScreenState.ShowingResult;
+
                 SpinStopped?.Invoke();
-                ShowResult(selectedReward);
+
+                ShowResult(displayedTotalReward);
             });
 
             _spinSequence.AppendInterval(_resultDelay);
-
-            _spinSequence.OnComplete(() =>
-            {
-                Finish();
-            });
+            _spinSequence.OnComplete(FinishSpin);
         }
 
-        private void ShowResult(int reward)
+        private void ShowResult(int displayedTotalReward)
         {
-            StopGlow();
-
-            _resultText.text = $"+{reward}";
-
-            _resultTween?.Kill();
-
-            _resultText.rectTransform.localScale =
-                Vector3.one * 0.6f;
-
-            _resultTween = _resultText.rectTransform
-                .DOScale(1f, 0.35f)
-                .SetEase(Ease.OutBack)
-                .SetUpdate(true);
+            _glowView.StopGlow();
+            _resultView.Show(displayedTotalReward);
 
             ResultShown?.Invoke();
         }
 
-        private void Finish()
+        private void FinishSpin()
         {
             if (_state != ScreenState.ShowingResult)
             {
@@ -197,66 +258,15 @@ namespace WestRicochet.UI.Screens
             }
 
             _spinSequence = null;
-            _state = ScreenState.Hidden;
 
             AnimationCompleted?.Invoke();
         }
 
-        private void StartGlow()
+        private bool IsValidRewardIndex(int selectedIndex)
         {
-            StopGlow();
-
-            if (_glow == null)
-            {
-                return;
-            }
-
-            _glow.localScale = Vector3.one;
-
-            SetGlowAlpha(_glowMinAlpha);
-
-            _glowSequence = DOTween.Sequence()
-                .SetUpdate(true)
-                .SetLoops(-1, LoopType.Yoyo);
-
-            _glowSequence.Append(
-                _glow.DOScale(
-                        1.06f,
-                        _glowPulseDuration)
-                    .SetEase(Ease.InOutSine));
-
-            if (_glowImage != null)
-            {
-                _glowSequence.Join(
-                    _glowImage.DOFade(
-                        _glowMaxAlpha,
-                        _glowPulseDuration));
-            }
-        }
-
-        private void SetGlowAlpha(float alpha)
-        {
-            if (_glowImage == null)
-            {
-                return;
-            }
-
-            Color color = _glowImage.color;
-            color.a = alpha;
-            _glowImage.color = color;
-        }
-
-        private void StopGlow()
-        {
-            _glowSequence?.Kill();
-            _glowSequence = null;
-
-            if (_glow != null)
-            {
-                _glow.localScale = Vector3.one;
-            }
-
-            SetGlowAlpha(_glowMaxAlpha);
+            return _rewards != null &&
+                   selectedIndex >= 0 &&
+                   selectedIndex < _rewards.Count;
         }
 
         private void StopAnimations()
@@ -264,19 +274,26 @@ namespace WestRicochet.UI.Screens
             _spinSequence?.Kill();
             _spinSequence = null;
 
-            StopGlow();
+            if (_glowView != null)
+            {
+                _glowView.StopGlow();
+            }
 
-            _resultTween?.Kill();
-            _resultTween = null;
+            if (_resultView != null)
+            {
+                _resultView.StopAnimations();
+            }
         }
 
         private bool IsConfigured()
         {
             return _wheel != null &&
-                _spinButton != null &&
-                _resultText != null &&
-                _rewards != null &&
-                _rewards.Count > 0;
+                   _resultView != null &&
+                   _resultView.IsConfigured &&
+                   _glowView != null &&
+                   _spinButton != null &&
+                   _rewards != null &&
+                   _rewards.Count > 0;
         }
     }
 }

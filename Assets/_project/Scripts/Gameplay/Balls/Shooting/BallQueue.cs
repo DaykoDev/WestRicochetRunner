@@ -107,9 +107,17 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
         private void UpdateCapacity()
         {
-            int bonus = _runModifiers != null ? _runModifiers.BallCountBonus : 0;
+            int bonus = _runModifiers != null
+                ? _runModifiers.BallCountBonus
+                : 0;
 
-            int upgradedCapacity = _capacity + bonus;
+            int fanFireCapacity = _runModifiers != null
+                ? _runModifiers.FanFireProjectileCount
+                : 1;
+
+            int upgradedCapacity = Mathf.Max(
+                _capacity + bonus,
+                fanFireCapacity);
 
             SetCapacity(upgradedCapacity * _capacityMultiplier);
         }

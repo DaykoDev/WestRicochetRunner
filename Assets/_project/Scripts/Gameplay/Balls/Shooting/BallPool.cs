@@ -13,6 +13,7 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
         [SerializeField] private Camera _camera;
         [SerializeField] private EffectPool _effectPool;
+        [SerializeField] private EffectPool _explosionEffectPool;
         [SerializeField] private RicochetFeedback _ricochetFeedback;
 
         private ComponentPool<Ball> _pool;
@@ -47,6 +48,7 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
             ball.SetCamera(_camera);
             ball.SetEffectPool(_effectPool);
+            ball.SetExplosionEffectPool(_explosionEffectPool);
 
             if (_ricochetFeedback == null)
             {

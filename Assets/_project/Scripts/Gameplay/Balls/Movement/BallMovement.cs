@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using WestRicochet.Gameplay.Balls.Collision;
+using WestRicochet.Gameplay.Effects;
 using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Balls.Movement
@@ -12,6 +14,9 @@ namespace WestRicochet.Gameplay.Balls.Movement
         private readonly BallMovementSettings _settings;
         private readonly BallCollisionResolver _collisionResolver;
         private readonly BallGateInteraction _gateInteraction;
+        private readonly BallExplosion _explosion;
+
+        private readonly HashSet<IDamageable> _piercingDamagedTargets = new();
 
         private BallStats _stats;
         private Vector3 _direction;
@@ -36,12 +41,18 @@ namespace WestRicochet.Gameplay.Balls.Movement
             _collisionResolver = collisionResolver;
 
             _gateInteraction = new BallGateInteraction(settings);
+            _explosion = new BallExplosion(settings);
         }
         
         public event Action<Vector3> Ricocheted;
         public event Action BouncesExhausted;
 
         public Vector3 Direction => _direction;
+
+        public void SetExplosionEffectPool(EffectPool effectPool)
+        {
+            _explosion.SetEffectPool(effectPool);
+        }
 
         public void Launch(Vector3 velocity, BallStats stats)
         {
@@ -91,12 +102,15 @@ namespace WestRicochet.Gameplay.Balls.Movement
             _bounceCount = 0;
             _lastDamaged = null;
 
+            _piercingDamagedTargets.Clear();
             _collisionResolver.Reset();
         }
 
         private void Move(float distance, float deltaTime)
         {
-            _collisionResolver.PrepareStep();
+            bool isPiercing = (_stats.Behavior & BallBehavior.Piercing) != 0;
+
+            _collisionResolver.PrepareStep(isPiercing);
 
             float remainingDistance = distance;
             int collisionCount = 0;
@@ -115,9 +129,13 @@ namespace WestRicochet.Gameplay.Balls.Movement
                     return;
                 }
 
+                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+
+                bool isPiercingObstacle = isPiercing && damageable != null;
+
                 bool hasNoMovementProgress = hit.distance <= BallCollisionQuery.ContactEpsilon;
 
-                if (hasNoMovementProgress && collisionCount > 0)
+                if (hasNoMovementProgress && collisionCount > 0 && isPiercingObstacle == false)
                 {
                     Stop();
                     return;
@@ -129,7 +147,28 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
                 _collisionResolver.RegisterContact(hit.collider);
 
-                ApplyDamage(hit.collider);
+                if (isPiercingObstacle)
+                {
+                    ApplyDamage(damageable);
+                    collisionCount++;
+
+                    continue;
+                }
+
+                bool isExplosive = (_stats.Behavior & BallBehavior.Explosive) != 0;
+
+                if (isExplosive)
+                {
+                    _explosion.Explode(
+                        _transform.position,
+                        _stats.ExplosionRadius,
+                        _stats.ExplosionDamage);
+
+                    BouncesExhausted?.Invoke();
+                    return;
+                }
+
+                ApplyDamage(damageable);
                 ApplyRicochet(normal);
 
                 _bounceCount++;
@@ -180,9 +219,17 @@ namespace WestRicochet.Gameplay.Balls.Movement
             _transform.position = hitCenter;
         }
 
-        private void ApplyDamage(Collider collider)
+        private void ApplyDamage(IDamageable damageable)
         {
-            IDamageable damageable = collider.GetComponentInParent<IDamageable>();
+            if ((_stats.Behavior & BallBehavior.Piercing) != 0)
+            {
+                if (damageable != null && _piercingDamagedTargets.Add(damageable))
+                {
+                    damageable.TakeDamage(_stats.Damage);
+                }
+
+                return;
+            }
 
             if (damageable != null && ReferenceEquals(damageable, _lastDamaged) == false)
             {

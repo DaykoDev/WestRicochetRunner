@@ -6,10 +6,13 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
     [Serializable]
     public sealed class EnvironmentEffectDefinition
     {
+        private const int MinLevel = 1;
+        private const int MinWeight = 0;
+
         [SerializeField] private string _name;
         [SerializeField] private GameObject _prefab;
-        [SerializeField, Min(1)] private int _minLevel = 1;
-        [SerializeField] private int _selectionWeight = 1;
+        [SerializeField, Min(MinLevel)] private int _minLevel = 1;
+        [SerializeField, Min(MinWeight)] private int _selectionWeight = 1;
 
         [Header("Placement")]
         [SerializeField] private bool _followTarget = true;
@@ -35,6 +38,12 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             return level >= _minLevel &&
                 _selectionWeight > 0 &&
                 (hasPrefab || hasLighting);
+        }
+
+        public void ClampValues()
+        {
+            _minLevel = Mathf.Max(MinLevel, _minLevel);
+            _selectionWeight = Mathf.Max(MinWeight, _selectionWeight);
         }
     }
 }

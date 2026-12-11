@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using WestRicochet.Gameplay.Balls.Movement;
+using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Balls.Collision
 {
@@ -22,7 +23,8 @@ namespace WestRicochet.Gameplay.Balls.Collision
             LayerMask collisionMask,
             out RaycastHit closestHit,
             out Vector3 collisionNormal,
-            HashSet<Collider> ignoredColliders = null)
+            HashSet<Collider> ignoredColliders = null,
+            bool ignoreDamageables = false)
         {
             closestHit = default;
             collisionNormal = Vector3.zero;
@@ -85,6 +87,11 @@ namespace WestRicochet.Gameplay.Balls.Collision
                 RaycastHit hit = hits[i];
 
                 if (hit.collider == null)
+                {
+                    continue;
+                }
+
+                if (ignoreDamageables && hit.collider.GetComponentInParent<IDamageable>() != null)
                 {
                     continue;
                 }

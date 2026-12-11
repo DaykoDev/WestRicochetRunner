@@ -16,7 +16,12 @@ namespace WestRicochet.Gameplay.Upgrades.Spawning
         [SerializeField, Min(1)] private int _minGates = 1;
         [SerializeField, Min(1)] private int _maxGates = 2;
 
-        public void PlaceGates(Transform sectionRoot, int seed, int sectionIndex, RunModifiers modifiers)
+        public void PlaceGates(
+            Transform sectionRoot,
+            int seed,
+            int sectionIndex,
+            int level,
+            RunModifiers modifiers)
         {
             if (sectionRoot == null || _gatePrefabs == null || _gatePrefabs.Length == 0)
             {
@@ -46,7 +51,20 @@ namespace WestRicochet.Gameplay.Upgrades.Spawning
 
             foreach (GameObject prefab in _gatePrefabs)
             {
-                if (prefab != null)
+                if (prefab == null)
+                {
+                    continue;
+                }
+
+                UpgradeGateCharger charger = prefab.GetComponentInChildren<UpgradeGateCharger>(true);
+
+                if (charger == null)
+                {
+                    Debug.LogError($"Gate prefab '{prefab.name}' has no UpgradeGateCharger.", prefab);
+                    continue;
+                }
+
+                if (level >= charger.MinLevel)
                 {
                     prefabs.Add(prefab);
                 }

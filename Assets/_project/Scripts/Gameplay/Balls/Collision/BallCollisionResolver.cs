@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using WestRicochet.Gameplay.Balls.Movement;
+using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Balls.Collision
 {
@@ -42,10 +42,10 @@ namespace WestRicochet.Gameplay.Balls.Collision
             _finishedContacts.Clear();
         }
 
-        public void PrepareStep()
+        public void PrepareStep(bool ignoreObstaclePenetration)
         {
             UpdateContactColliders();
-            ResolvePenetration();
+            ResolvePenetration(ignoreObstaclePenetration);
         }
 
         public bool TryGetCollision(Vector3 direction, float distance, out RaycastHit hit, out Vector3 normal)
@@ -79,7 +79,7 @@ namespace WestRicochet.Gameplay.Balls.Collision
             return separation;
         }
 
-        private void ResolvePenetration()
+        private void ResolvePenetration(bool ignoreObstaclePenetration)
         {
             for (int pass = 0; pass < MaxPenetrationPasses; pass++)
             {
@@ -97,6 +97,11 @@ namespace WestRicochet.Gameplay.Balls.Collision
                     Collider other = _overlapHits[i];
 
                     if (other == null || other == _sphereCollider)
+                    {
+                        continue;
+                    }
+
+                    if (ignoreObstaclePenetration && other.GetComponentInParent<IDamageable>() != null)
                     {
                         continue;
                     }

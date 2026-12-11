@@ -117,7 +117,27 @@ MonoBehaviour:
     _ru: "\u0420\u0438\u043A\u043E\u0448\u0435\u0442\u044B:"
     _en: 'Ricochets:'
     _tr: 'Sekmeler:'
-  - _key: BonusWheel
-    _ru: "\u041A\u0440\u0443\u0442\u0438\u0442\u044C\t"
+  - _key: FinalReward.Spin
+    _ru: "\u041A\u0440\u0443\u0442\u0438\u0442\u044C"
     _en: Spin
     _tr: "\xC7evirmek"
+  - _key: Gate.ExplosiveBalls
+    _ru: "\u0412\u0437\u0440\u044B\u0432\u043D\u044B\u0435 \u043F\u0443\u043B\u0438"
+    _en: Explosive Bullets
+    _tr: "Patlay\u0131c\u0131 Mermiler"
+  - _key: Gate.PiercingBalls
+    _ru: "\u041F\u0440\u043E\u043D\u0437\u0430\u044E\u0449\u0438\u0435 \u043F\u0443\u043B\u0438"
+    _en: Piercing Bullets
+    _tr: Delici Mermiler
+  - _key: Gate.FanFire
+    _ru: "\u0421\u0442\u0440\u0435\u043B\u044C\u0431\u0430 \u0432\u0435\u0435\u0440\u043E\u043C"
+    _en: Fan Fire
+    _tr: "Yelpaze At\u0131\u015F\u0131"
+  - _key: FinalReward.Continue
+    _ru: "\u0414\u0430\u043B\u0435\u0435"
+    _en: Continue
+    _tr: Devam
+  - _key: FinalReward.Retry
+    _ru: "\u0415\u0449\u0451 \u043F\u043E\u043F\u044B\u0442\u043A\u0430"
+    _en: Try Again
+    _tr: Tekrar Dene

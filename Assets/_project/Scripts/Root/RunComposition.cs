@@ -31,6 +31,8 @@ namespace WestRicochet.Root
                 meta.Progress,
                 sceneReferences.LevelEconomySettings);
 
+            FinalRewardRetry = new FinalRewardRetryFlow(adsService);
+
             BootstrapState = new BootstrapState();
             RunState = new RunState(
                 meta.Progress,
@@ -75,10 +77,9 @@ namespace WestRicochet.Root
         }
 
         public SecondChanceFlow SecondChance { get; }
-
         public RewardedMultiplierFlow VictoryMultiplier { get; }
-
         public RewardedCoinsFlow MenuCoins { get; }
+        public FinalRewardRetryFlow FinalRewardRetry { get; }
 
         public BootstrapState BootstrapState { get; }
         public MainMenuState MainMenuState { get; }
@@ -94,6 +95,7 @@ namespace WestRicochet.Root
         public void Dispose()
         {
             GameFlow?.Dispose();
+            FinalRewardRetry?.Dispose();
 
             SecondChance?.Dispose();
             VictoryMultiplier?.Dispose();

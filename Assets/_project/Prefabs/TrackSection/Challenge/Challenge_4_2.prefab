@@ -422,6 +422,7 @@ GameObject:
   - component: {fileID: 4939141259033580580}
   - component: {fileID: 1884703691990034293}
   - component: {fileID: 9114065956058386549}
+  - component: {fileID: 8265611468923773916}
   m_Layer: 0
   m_Name: Challenge_4_2
   m_TagString: Untagged
@@ -508,3 +509,19 @@ MonoBehaviour:
   - _prefab: {fileID: 4565276066544996688, guid: ac6f05857e461fa48b84e1b5107bee82, type: 3}
     _anchor: {x: 5, y: 8}
   _size: {x: 6, y: 13}
+--- !u!114 &8265611468923773916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8233320011372841500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 889f3628f550ca74cbe4a63d27148322, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _trackRenderer: {fileID: 5953525629590655999}
+  _curbRenderers:
+  - {fileID: 1624248480456013960}
+  - {fileID: 4925165460905436566}

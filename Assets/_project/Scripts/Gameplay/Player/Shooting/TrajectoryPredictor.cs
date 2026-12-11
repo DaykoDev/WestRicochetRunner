@@ -46,9 +46,15 @@ namespace WestRicochet.Gameplay.Player.Shooting
                 return PointCount;
             }
 
+            bool isPiercing = (stats.Behavior & BallBehavior.Piercing) != 0;
+
+            bool isExplosive = (stats.Behavior & BallBehavior.Explosive) != 0;
+
             int maxBounces = Mathf.Min(stats.MaxBounces, PreviewBounceCount);
+
             Vector3 direction = velocity / speed;
             Vector3 simulationOrigin = origin;
+
             float remainingDistance = _maxDistance;
             int bounceCount = 0;
 
@@ -64,7 +70,9 @@ namespace WestRicochet.Gameplay.Player.Shooting
                     _raycastHits,
                     _movementSettings.CollisionMask,
                     out RaycastHit hit,
-                    out Vector3 normal);
+                    out Vector3 normal,
+                    ignoredColliders: null,
+                    ignoreDamageables: isPiercing);
 
                 if (hasHit == false)
                 {
@@ -78,7 +86,7 @@ namespace WestRicochet.Gameplay.Player.Shooting
                 _trajectoryPoints[PointCount++] = hitCenter;
                 remainingDistance = Mathf.Max(0f, remainingDistance - traveledDistance);
 
-                if (bounceCount >= maxBounces)
+                if (isExplosive || bounceCount >= maxBounces)
                 {
                     break;
                 }

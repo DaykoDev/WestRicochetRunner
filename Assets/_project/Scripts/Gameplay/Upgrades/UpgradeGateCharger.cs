@@ -3,11 +3,15 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using WestRicochet.Gameplay.Balls;
+using WestRicochet.Infrastructure.Localization;
 
 namespace WestRicochet.Gameplay.Upgrades
 {
     public class UpgradeGateCharger : MonoBehaviour
     {
+        [Header("Availability")]
+        [SerializeField, Min(1)] private int _minLevel = 1;
+
         [Header("Upgrade")]
         [SerializeField] private UpgradeType _type = UpgradeType.BallCount;
         [SerializeField, Min(0f)] private float _initialBonus = 2f;
@@ -16,6 +20,7 @@ namespace WestRicochet.Gameplay.Upgrades
 
         [Header("Display")]
         [SerializeField] private TMP_Text _bonusText;
+        [SerializeField] private LocalizedText _localizedBonusText;
 
         [Header("Animation")]
         [SerializeField, Min(0f)] private float _countDuration = 0.12f;
@@ -32,10 +37,13 @@ namespace WestRicochet.Gameplay.Upgrades
 
         public UpgradeType Type => _type;
         public float CurrentBonus { get; private set; }
+        public int MinLevel => _minLevel;
 
         private void Awake()
         {
-            CurrentBonus = Mathf.Clamp(_initialBonus, 0f, _maxBonus);
+            CurrentBonus = _type.IsSpecial()
+                ? 0f
+                : Mathf.Clamp(_initialBonus, 0f, _maxBonus);
 
             _displayedBonus = CurrentBonus;
 
@@ -63,6 +71,11 @@ namespace WestRicochet.Gameplay.Upgrades
 
         public bool TryCharge(Ball ball)
         {
+            if (_type.IsSpecial())
+            {
+                return false;
+            }
+
             if (ball == null || ball.IsActive == false)
             {
                 return false;
@@ -135,19 +148,48 @@ namespace WestRicochet.Gameplay.Upgrades
 
         private void UpdateText(float value)
         {
+            if (_type.IsSpecial())
+            {
+                if (_localizedBonusText != null)
+                {
+                    _localizedBonusText.SetKey(
+                        GetSpecialLocalizationKey());
+                }
+
+                return;
+            }
+
             if (_bonusText == null)
             {
                 return;
             }
 
-            if (_type == UpgradeType.FireRate || _type == UpgradeType.BallSpeed)
+            if (_type == UpgradeType.FireRate ||
+                _type == UpgradeType.BallSpeed)
             {
                 _bonusText.text = $"+{value:0}%";
+                return;
             }
-            else
+
+            int intValue = Mathf.RoundToInt(value);
+            _bonusText.text = $"+{intValue}";
+        }
+
+        private string GetSpecialLocalizationKey()
+        {
+            switch (_type)
             {
-                int intValue = Mathf.RoundToInt(value);
-                _bonusText.text = $"+{intValue}";
+                case UpgradeType.ExplosiveBalls:
+                    return LocalizationKeys.ExplosiveBallsGate;
+
+                case UpgradeType.PiercingBalls:
+                    return LocalizationKeys.PiercingBallsGate;
+
+                case UpgradeType.FanFire:
+                    return LocalizationKeys.FanFireGate;
+
+                default:
+                    return string.Empty;
             }
         }
     }

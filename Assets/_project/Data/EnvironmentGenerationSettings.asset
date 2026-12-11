@@ -15,56 +15,151 @@ MonoBehaviour:
   _biomes:
   - _name: Desert
     _minLevel: 1
-    _floorMaterial: {fileID: 2100000, guid: bf35c563a79f69645aace2779a46f0e3, type: 2}
     _props:
     - _prefab: {fileID: 1411393140427520, guid: 02a27cb452133aa448c4f00d5cbcc970, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.028206766, y: 0.40590656, z: 0.04336199}
+        m_Extent: {x: 0.36990255, y: 0.40590656, z: 0.2842258}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1441814490189564, guid: d747202ea6f675b4eb32ad68c0653e12, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.043089464, y: 0.6958707, z: -0.00786221}
+        m_Extent: {x: 0.17338455, y: 0.6958707, z: 0.17360425}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1572679493239896, guid: 633ab5ec00ad824469f6693f3ce5c465, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 0.1675756, z: 0}
+        m_Extent: {x: 1.0912777, y: 0.22500327, z: 0.6122056}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1399173898403038, guid: a126b83c73b13e145b17de22291673ba, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.29082322, y: 1.1628909, z: -0.21502864}
+        m_Extent: {x: 1.1846352, y: 1.1628909, z: 1.3946643}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1108273795509818, guid: ecc1cc78b9d0b804b92a9257849e13b8, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.33786264, y: 1.166691, z: -0.14639586}
+        m_Extent: {x: 0.58288515, y: 1.1489304, z: 0.29593688}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1310779521058254, guid: 9aec34fa05c340d4f8a0e054ceb6caef, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.016611636, y: 1.1654451, z: -0.0645532}
+        m_Extent: {x: 0.87838376, y: 1.1501763, z: 0.3869629}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1526102519333160, guid: 9f039e88bbdc6e74ebbb88fc55930cec, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.22811306, y: 1.1578107, z: 0.29214084}
+        m_Extent: {x: 1.2161087, y: 1.1578107, z: 1.0293777}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1291853272559926, guid: 764d33c6f0ef8bf4dbce1c6d4c521f8f, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.094329834, y: 1.1720572, z: -0.077050805}
+        m_Extent: {x: 0.9047473, y: 1.1720572, z: 0.87650144}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1111049777226348, guid: 1cfec21517f81be4babf3d232d1a7ba0, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.15230715, y: 1.1675383, z: -0.16025424}
+        m_Extent: {x: 0.5388782, y: 1.1675383, z: 0.50777555}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1002647891417364, guid: d00fd0fbf60688e4495989550fd0a1c3, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.058549196, y: 0.686797, z: -0.009448528}
+        m_Extent: {x: 0.4227765, y: 0.686797, z: 0.31107026}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1892771699552604, guid: a750c11772e2eeb4fa5739b47d270d30, type: 3}
       _minLevel: 1
       _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.00038319826, y: 0.6984681, z: -0.019654542}
+        m_Extent: {x: 0.25763917, y: 0.6811937, z: 0.25475645}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1368931990677380, guid: b7c9c9ad509cb3646bfba29c0db5ec85, type: 3}
       _minLevel: 1
       _selectionWeight: 2
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.0035692751, y: 0.26100618, z: -0.119145155}
+        m_Extent: {x: 0.29935583, y: 0.35704654, z: 0.28338313}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1264081760081024, guid: e4fc0b00e93a7c7499377d664517a6df, type: 3}
       _minLevel: 1
       _selectionWeight: 2
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.025862098, y: 0.39405796, z: -0.14514035}
+        m_Extent: {x: 0.6614984, y: 0.43910882, z: 0.7086373}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1300274966399296, guid: 13215afb49d65ba44991654113b97774, type: 3}
       _minLevel: 1
       _selectionWeight: 2
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.03863746, y: 0.12791666, z: -0.00970763}
+        m_Extent: {x: 0.16998631, y: 0.28448898, z: 0.16624299}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1811868668722942, guid: 429f3bf3b00207248ab54b24c7e9d186, type: 3}
       _minLevel: 1
       _selectionWeight: 2
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.008292019, y: 0.21479233, z: -0.0021841526}
+        m_Extent: {x: 0.4686164, y: 0.37136465, z: 0.43466127}
+      _hasLocalBounds: 1
     - _prefab: {fileID: 1083478828240752, guid: facbe88c37f60424ab5e3cc6c5d1fc90, type: 3}
       _minLevel: 1
       _selectionWeight: 2
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.026093304, y: 0.28686017, z: 0.0743863}
+        m_Extent: {x: 0.31331924, y: 0.49596614, z: 0.66354764}
+      _hasLocalBounds: 1
     _layout:
       _sideGroundWidth: 20
       _blockLength: 12
@@ -77,51 +172,352 @@ MonoBehaviour:
       _propSurfaceOffset: -0.5
       _randomYaw: 1
       _propScaleRange: {x: 0.85, y: 1.15}
+      _faceTrack: 0
+      _useBoundsForPlacement: 0
+    _floorMaterial: {fileID: 2100000, guid: bf35c563a79f69645aace2779a46f0e3, type: 2}
+    _trackMaterial: {fileID: 2100000, guid: 0090caddd88782d40a4acb593e65f639, type: 2}
+    _curbMaterial: {fileID: 2100000, guid: 29106011123e9754fa823f44c0770030, type: 2}
     _overrideLighting: 1
     _lighting:
       _color: {r: 1, g: 0.93333334, b: 0.7490196, a: 1}
       _intensity: 1.1
   - _name: Town
-    _minLevel: 0
-    _floorMaterial: {fileID: 0}
-    _props: []
+    _minLevel: 7
+    _props:
+    - _prefab: {fileID: 1531268941389096, guid: e0445b73af3bc0345a9622ddbc899fe9, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.0000011920929, y: 2.3017004, z: -0.02143383}
+        m_Extent: {x: 3.0340588, y: 2.3017004, z: 5.43293}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1000713359381856, guid: 815d3ffbf57ba504fa91a2521d2be21b, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3.0355432, z: 0}
+        m_Extent: {x: 4.80159, y: 3.0355432, z: 3.6945164}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1713154053863368, guid: 193c7e81b34889940871a2429997ed77, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 1.7572249, z: 0}
+        m_Extent: {x: 2.799263, y: 1.7607614, z: 1.8535523}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1508678865706918, guid: 92e4f6012b3dce148b4e8d2357570f56, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.29261208, y: 2.8931866, z: 1.1256888}
+        m_Extent: {x: 4.3126135, y: 3.0961657, z: 4.326955}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 7561341109684795743, guid: b1631c5c868211d4e9d23d5407ffe9ed, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 2.7272491, z: 0}
+        m_Extent: {x: 2, y: 2.7272491, z: 1.9649999}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 3505129680964759453, guid: 214fa47071e13574fa9fc2b7e87b5c51, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3, z: 0}
+        m_Extent: {x: 3, y: 3, z: 4}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 5277180307098788757, guid: 61b921fc78143fd46b688d2edc57b352, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3.6499999, z: 0}
+        m_Extent: {x: 3, y: 3.6499999, z: 5}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 2798782866455062808, guid: 85295bc1f86ed7240a86a007c7246a01, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3.2039587, z: 0}
+        m_Extent: {x: 2, y: 3.2039587, z: 3}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 8235191373100299774, guid: e25477a2fab70d24db361bac63b0be2c, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3, z: 0}
+        m_Extent: {x: 3, y: 3, z: 4}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 4928450199365326546, guid: 5d85e514735201e4e980aca19632538b, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 2.75, z: 0}
+        m_Extent: {x: 3, y: 2.75, z: 4}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 958059364390095308, guid: 515f9839fa817e24db26690b13203bf2, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 2.25, z: 0}
+        m_Extent: {x: 3, y: 2.25, z: 4}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1254524968477818043, guid: 7244f59c8f36b454995b897e8a3363c8, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3, z: 0}
+        m_Extent: {x: 3, y: 3, z: 4}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 3745594271796372936, guid: 77437172fb5d65c46adcb7c88b6678b4, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 3.391517, z: 0}
+        m_Extent: {x: 4, y: 3.391517, z: 5}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 8652002726176440918, guid: cc2dff8e1d466874390f204793f5014b, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 2.75, z: 0}
+        m_Extent: {x: 2, y: 2.75, z: 4}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 4693014339887096511, guid: b09129908f286a2479cb514e1f688a2c, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 2.25, z: 0}
+        m_Extent: {x: 4, y: 2.25, z: 2}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 6572801020659726962, guid: e70f26e9b982e9549a1b701e5c06f84f, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.024977326, y: 5.73, z: 0.044100165}
+        m_Extent: {x: 1.4149774, y: 5.73, z: 1.4341002}
+      _hasLocalBounds: 1
     _layout:
-      _sideGroundWidth: 0
-      _blockLength: 0
-      _minPropsPerBlock: 0
-      _maxPropsPerBlock: 0
+      _sideGroundWidth: 20
+      _blockLength: 20
+      _minPropsPerBlock: 2
+      _maxPropsPerBlock: 3
       _propJitter: 0
-      _propTrackClearance: 0
-      _propOuterMargin: 0
-      _propBandWidth: 0
-      _propSurfaceOffset: 0
+      _propTrackClearance: 2
+      _propOuterMargin: 2
+      _propBandWidth: 2
+      _propSurfaceOffset: -0.5
       _randomYaw: 0
-      _propScaleRange: {x: 0, y: 0}
+      _propScaleRange: {x: 1, y: 1}
+      _faceTrack: 1
+      _useBoundsForPlacement: 1
+    _floorMaterial: {fileID: 2100000, guid: 56716f541e1802146b9e0dbfc6af88b6, type: 2}
+    _trackMaterial: {fileID: 2100000, guid: ebdbef76467a3dc47ad8f4640812fafe, type: 2}
+    _curbMaterial: {fileID: 2100000, guid: 1a436bd420751904ab0880c63077b5c2, type: 2}
     _overrideLighting: 0
     _lighting:
       _color: {r: 0, g: 0, b: 0, a: 0}
       _intensity: 0
   - _name: Canyon
-    _minLevel: 0
-    _floorMaterial: {fileID: 0}
-    _props: []
+    _minLevel: 10
+    _props:
+    - _prefab: {fileID: 1264081760081024, guid: e4fc0b00e93a7c7499377d664517a6df, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.025862098, y: 0.39405796, z: -0.14514035}
+        m_Extent: {x: 0.6614984, y: 0.43910882, z: 0.7086373}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1888722832077320, guid: 62042f3be577bda44940ebdf1d504ff4, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.010555148, y: 0.78142977, z: 0}
+        m_Extent: {x: 0.5740664, y: 1.06311, z: 0.3334078}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1273543711330380, guid: bcdd1aa97a9041e42a8ec37b60d38ff4, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 2.363739, z: 0}
+        m_Extent: {x: 1.2244036, y: 2.363739, z: 0.46831295}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1431216352171606, guid: a6a19d1bafe514548b002048e9bed7c4, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 1
+      _localBounds:
+        m_Center: {x: -0.23275924, y: 1.3812685, z: 0.40866494}
+        m_Extent: {x: 1.9811695, y: 1.4661665, z: 3.2979503}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1295446054154484, guid: 459a80eacfcef5f43802c2a87cabca8e, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.00000071525574, y: 0.00000023841858, z: 0.00000059604645}
+        m_Extent: {x: 1.6577253, y: 0.8663688, z: 0.96325374}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1594456281741880, guid: 63940a598d68df24ea6ea7215cf28561, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 0, z: 0.0000019073486}
+        m_Extent: {x: 3.4058592, y: 1.1852517, z: 1.1082275}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1965608877685188, guid: 7540960a9ec348846a7d52d5e45870d2, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: -0.00000023841858, y: 0.00000011920929, z: 0.0000011920929}
+        m_Extent: {x: 3.4856124, y: 1.983889, z: 1.6866211}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1870136172415270, guid: f059192576b60bf49911f83eb08179ef, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.027855277, y: -0.24625957, z: 0.20638585}
+        m_Extent: {x: 1.2207836, y: 0.6027484, z: 1.0173919}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1163015792594720, guid: 104d322ebcbc68041be081b0d0896749, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.1265502, y: 0.44127727, z: -0.14480674}
+        m_Extent: {x: 1.803659, y: 0.964, z: 1.8433602}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1115846480833424, guid: c8e9cd6d8481a614aaa378112781dba9, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.080302715, y: 0.50118065, z: 0.06419754}
+        m_Extent: {x: 1.977963, y: 1.0230657, z: 2.5799189}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1595332554064462, guid: cc496d1f4a589f2449617bdb2e41a9fe, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 1
+      _localBounds:
+        m_Center: {x: -0.06011653, y: 0.58213526, z: 0.044056416}
+        m_Extent: {x: 2.2217803, y: 1.1175511, z: 3.3892717}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1049582194987082, guid: 0839ede3d43ab9c4ba29db1a3e7717bf, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 1
+      _localBounds:
+        m_Center: {x: 0.0000009536743, y: 0.68900394, z: -0.18382883}
+        m_Extent: {x: 3.7459939, y: 1.2267385, z: 2.7928162}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1918041091517086, guid: 9fe67df28c97eec49aad12f2fca09ef2, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 1
+      _localBounds:
+        m_Center: {x: 0.00000071525574, y: 3.0503316, z: 0}
+        m_Extent: {x: 2.55783, y: 3.339055, z: 2.5578308}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1114693883455028, guid: 8d849d508481a6f4fa5106efec136e89, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 1
+      _localBounds:
+        m_Center: {x: -0.0011548996, y: 3.5554988, z: 0.012825489}
+        m_Extent: {x: 3.0702662, y: 3.8920376, z: 3.0674}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 4179932400589428682, guid: c5a71979d7e58d048ac46dcc3687e7e7, type: 3}
+      _minLevel: 1
+      _selectionWeight: 2
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0, y: 0.27331644, z: 0}
+        m_Extent: {x: 0.2828017, y: 0.27331644, z: 0.2749048}
+      _hasLocalBounds: 1
+    - _prefab: {fileID: 1206009284604783661, guid: 919c65bc1be7724479fd0be2a2a10bd2, type: 3}
+      _minLevel: 1
+      _selectionWeight: 1
+      _facadeYawOffset: 0
+      _useBoundsForPlacement: 0
+      _localBounds:
+        m_Center: {x: 0.012001276, y: 3.4995334, z: -0.0013504028}
+        m_Extent: {x: 3.409859, y: 3.4995334, z: 1.85284}
+      _hasLocalBounds: 1
     _layout:
-      _sideGroundWidth: 0
-      _blockLength: 0
-      _minPropsPerBlock: 0
-      _maxPropsPerBlock: 0
-      _propJitter: 0
-      _propTrackClearance: 0
-      _propOuterMargin: 0
-      _propBandWidth: 0
-      _propSurfaceOffset: 0
-      _randomYaw: 0
-      _propScaleRange: {x: 0, y: 0}
+      _sideGroundWidth: 20
+      _blockLength: 16
+      _minPropsPerBlock: 2
+      _maxPropsPerBlock: 4
+      _propJitter: 0.35
+      _propTrackClearance: 1.5
+      _propOuterMargin: 1
+      _propBandWidth: 1
+      _propSurfaceOffset: -0.5
+      _randomYaw: 1
+      _propScaleRange: {x: 0.85, y: 1.15}
+      _faceTrack: 0
+      _useBoundsForPlacement: 0
+    _floorMaterial: {fileID: 2100000, guid: e7e6f8b31a26a4d45a177479028cef78, type: 2}
+    _trackMaterial: {fileID: 2100000, guid: 3b2dda523d66a5c47893de42d1cd00d7, type: 2}
+    _curbMaterial: {fileID: 2100000, guid: 144c3146b56867b4f87aed493966c859, type: 2}
     _overrideLighting: 0
     _lighting:
       _color: {r: 0, g: 0, b: 0, a: 0}
       _intensity: 0
-  _randomBiomeFromLevel: 30
+  _randomBiomeFromLevel: 24
   _floorMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
   _trackWidth: 11
   _floorSurfaceOffset: -0.5
@@ -131,7 +527,7 @@ MonoBehaviour:
   _effects:
   - _name: Dust
     _prefab: {fileID: 1821245385857904, guid: b2eb36ae51b3b3b43bb9858ab8cc58e4, type: 3}
-    _minLevel: 1
+    _minLevel: 2
     _selectionWeight: 0
     _followTarget: 0
     _targetOffset: {x: -20, y: 2, z: 3}

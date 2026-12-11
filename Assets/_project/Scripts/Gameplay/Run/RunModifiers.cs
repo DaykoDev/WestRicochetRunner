@@ -1,4 +1,5 @@
 using System;
+using WestRicochet.Gameplay.Balls;
 using WestRicochet.Gameplay.Upgrades;
 
 namespace WestRicochet.Gameplay.Run
@@ -19,6 +20,7 @@ namespace WestRicochet.Gameplay.Run
 
         private const float BouncePowerPerLevel = 0.5f;
 
+        private const int BallsPerFanFireLevel = 3;
         public event Action Changed;
 
         public int BallCountBonus { get; private set; }
@@ -31,6 +33,17 @@ namespace WestRicochet.Gameplay.Run
         public float FireRateMultiplier => 1f + FireRateBonus;
         public float BallSpeedMultiplier => 1f + BallSpeedBonus;
         public float IncomeMultiplier { get; private set; } = 1f;
+
+        public BallBehavior ActiveBallBehavior { get; private set; } = BallBehavior.Normal;
+
+        public int FanFireLevel { get; private set; }
+
+        public bool IsFanFireEnabled => FanFireLevel > 0;
+
+        public int FanFireProjectileCount =>
+            Math.Max(
+                1,
+                FanFireLevel * BallsPerFanFireLevel);
 
         public float GetObstacleHealthMultiplier()
         {
@@ -74,6 +87,11 @@ namespace WestRicochet.Gameplay.Run
 
         public void Apply(UpgradeType type, float value)
         {
+            if (TryApplySpecial(type))
+            {
+                return;
+            }
+
             if (IsValidPositive(value) == false)
             {
                 return;
@@ -84,15 +102,19 @@ namespace WestRicochet.Gameplay.Run
                 case UpgradeType.BallCount:
                     BallCountBonus = AddBonus(BallCountBonus, value);
                     break;
+
                 case UpgradeType.FireRate:
                     FireRateBonus = AddPositive(FireRateBonus, ConvertPercentageToFraction(value));
                     break;
+
                 case UpgradeType.BallSpeed:
                     BallSpeedBonus = AddPositive(BallSpeedBonus, ConvertPercentageToFraction(value));
                     break;
+
                 case UpgradeType.BounceCount:
                     BounceCountBonus = AddBonus(BounceCountBonus, value);
                     break;
+
                 default:
                     return;
             }
@@ -120,6 +142,34 @@ namespace WestRicochet.Gameplay.Run
 
             IncomeMultiplier = AddPositive(IncomeMultiplier, value);
             Changed?.Invoke();
+        }
+
+        private bool TryApplySpecial(UpgradeType type)
+        {
+            switch (type)
+            {
+                case UpgradeType.ExplosiveBalls:
+                    ActiveBallBehavior |= BallBehavior.Explosive;
+                    break;
+
+                case UpgradeType.PiercingBalls:
+                    ActiveBallBehavior |= BallBehavior.Piercing;
+                    break;
+
+                case UpgradeType.FanFire:
+                    if (FanFireLevel < int.MaxValue)
+                    {
+                        FanFireLevel++;
+                    }
+
+                    break;
+
+                default:
+                    return false;
+            }
+
+            Changed?.Invoke();
+            return true;
         }
 
         private static bool IsValidPositive(float value)

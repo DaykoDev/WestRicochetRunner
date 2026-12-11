@@ -22,7 +22,7 @@ MonoBehaviour:
   _rewardFontSizeMin: 18
   _rewardFont: {fileID: 11400000, guid: 02fea1fb776e0ad43a5e684a1ab0ce9e, type: 2}
   _rewardFontStyle: 1
-  _labelRadiusRatio: 0.3
+  _labelRadiusRatio: 0.28
   _labelWidthRatio: 0.28
   _labelHeightRatio: 1.4
   _fallbackWheelDiameter: 500

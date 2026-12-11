@@ -5,6 +5,19 @@ namespace WestRicochet.Gameplay.Upgrades
         BallCount,
         FireRate,
         BallSpeed,
-        BounceCount
+        BounceCount,
+        ExplosiveBalls,
+        PiercingBalls,
+        FanFire
+    }
+
+    public static class UpgradeTypeExtensions
+    {
+        public static bool IsSpecial(this UpgradeType type)
+        {
+            return type == UpgradeType.ExplosiveBalls ||
+                   type == UpgradeType.PiercingBalls ||
+                   type == UpgradeType.FanFire;
+        }
     }
 }

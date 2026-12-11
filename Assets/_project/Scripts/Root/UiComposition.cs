@@ -31,7 +31,8 @@ namespace WestRicochet.Root
                 sceneReferences.RunRewardCollector,
                 meta.Progress,
                 sceneReferences.LevelEconomySettings,
-                sceneReferences.FinalRewardWheelSettings);
+                sceneReferences.FinalRewardWheelSettings,
+                run.FinalRewardRetry);
 
             Victory = new VictoryPresenter(
                 sceneReferences.VictoryScreen,

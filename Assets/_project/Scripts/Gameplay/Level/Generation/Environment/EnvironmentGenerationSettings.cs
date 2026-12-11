@@ -73,33 +73,78 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
 
         public EnvironmentEffectDefinition SelectEffect(int level, Random random)
         {
-            int totalWeight = _noEffectWeight;
-            EnvironmentEffectDefinition selected = null;
-
             if (_effects == null)
             {
                 return null;
             }
 
+            int totalWeight = _noEffectWeight;
+
             foreach (EnvironmentEffectDefinition effect in _effects)
             {
-                if (effect == null ||
-                    effect.IsAvailable(level) == false)
+                if (effect != null && effect.IsAvailable(level))
+                {
+                    totalWeight += effect.SelectionWeight;
+                }
+            }
+
+            if (totalWeight <= 0)
+            {
+                return null;
+            }
+
+            int roll = random.Next(totalWeight);
+
+            if (roll < _noEffectWeight)
+            {
+                return null;
+            }
+
+            roll -= _noEffectWeight;
+
+            foreach (EnvironmentEffectDefinition effect in _effects)
+            {
+                if (effect == null || effect.IsAvailable(level) == false)
                 {
                     continue;
                 }
 
-                totalWeight += effect.SelectionWeight;
+                roll -= effect.SelectionWeight;
 
-                int roll = random.Next(totalWeight);
-
-                if (roll < effect.SelectionWeight)
+                if (roll < 0)
                 {
-                    selected = effect;
+                    return effect;
                 }
             }
 
-            return selected;
+            return null;
+        }
+
+        private void OnValidate()
+        {
+            const float MinTrackWidth = 0.01f;
+
+            _trackWidth = Mathf.Max(MinTrackWidth, _trackWidth);
+            _floorLengthOverlap = Mathf.Max(0f, _floorLengthOverlap);
+            _floorStartPadding = Mathf.Max(0f, _floorStartPadding);
+            _noEffectWeight = Mathf.Max(0, _noEffectWeight);
+            _randomBiomeFromLevel = Mathf.Max(1, _randomBiomeFromLevel);
+
+            if (_biomes != null)
+            {
+                foreach (EnvironmentBiomeDefinition biome in _biomes)
+                {
+                    biome?.ClampAndBake();
+                }
+            }
+
+            if (_effects != null)
+            {
+                foreach (EnvironmentEffectDefinition effect in _effects)
+                {
+                    effect?.ClampValues();
+                }
+            }
         }
     }
 }

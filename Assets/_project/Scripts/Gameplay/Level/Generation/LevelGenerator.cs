@@ -293,6 +293,11 @@ namespace WestRicochet.Gameplay.Level.Generation
 
                 _spawnedSections.Add(instance);
 
+                if (ApplyTrackMaterials(instance) == false)
+                {
+                    return false;
+                }
+
                 if (section.Type == TrackSectionType.Finish)
                 {
                     FinishTrigger finishTrigger = instance.GetComponentInChildren<FinishTrigger>(true);
@@ -352,6 +357,7 @@ namespace WestRicochet.Gameplay.Level.Generation
                     instance.transform,
                     seed,
                     sectionIndex,
+                    level,
                     modifiers);
             }
 
@@ -382,6 +388,44 @@ namespace WestRicochet.Gameplay.Level.Generation
                 seed,
                 sectionIndex,
                 playerPower);
+
+            return true;
+        }
+
+        private bool ApplyTrackMaterials(GameObject sectionInstance)
+        {
+            if (sectionInstance == null)
+            {
+                Debug.LogError("Cannot apply track materials: section instance is null.", this);
+
+                return false;
+            }
+
+            if (_environmentGenerator.TryGetTrackMaterials(
+                    out Material trackMaterial,
+                    out Material curbMaterial) == false)
+            {
+                Debug.LogError(
+                    "Cannot apply track materials: " +
+                    "current biome has no valid track materials.",
+                    this);
+
+                return false;
+            }
+
+            TrackSectionVisuals visuals = sectionInstance.GetComponent<TrackSectionVisuals>();
+
+            if (visuals == null)
+            {
+                Debug.LogError(
+                    $"TrackSectionVisuals is missing in section " +
+                    $"'{sectionInstance.name}'.",
+                    sectionInstance);
+
+                return false;
+            }
+
+            visuals.ApplyMaterials(trackMaterial, curbMaterial);
 
             return true;
         }
