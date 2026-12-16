@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Challenge_12_2_Data
   m_EditorClassIdentifier: 
   _type: 3
-  _prefab: {fileID: 8233320011372841500, guid: 87245084e54cec14b88402b62a31799b, type: 3}
+  _prefab: {fileID: 8233320011372841500, guid: 23239361098e400468b2fc6dc80c0d64, type: 3}
   _minLevel: 12
   _maxLevel: 0
   _selectionWeight: 1

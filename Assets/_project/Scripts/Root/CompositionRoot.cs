@@ -139,6 +139,8 @@ namespace WestRicochet.Root
 
             _meta.Progress.ResetProgress();
             _meta.Wallet.ResetBalance();
+            _meta.Milestones.ResetAll();
+            _meta.Skins.ResetProgress();
 
             _progressSaver.SaveAndFlush();
         }
@@ -186,7 +188,9 @@ namespace WestRicochet.Root
                     _run.MainMenuState,
                     _run.RunState,
                     _run.MenuCoins,
-                    _run.VictoryMultiplier);
+                    _run.VictoryMultiplier,
+                    _meta.Milestones,
+                    _meta.Skins);
 
                 _eventBindings = new GameEventBindings(
                     _leaderboardService,

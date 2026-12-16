@@ -7,12 +7,28 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
 {
     public sealed class EnvironmentPropPlacer
     {
+        public readonly struct SpawnedProp
+        {
+            public readonly Transform Transform;
+            public readonly Bounds LocalBounds;
+
+            public SpawnedProp(
+                Transform transform,
+                Bounds localBounds)
+            {
+                Transform = transform;
+                LocalBounds = localBounds;
+            }
+        }
+
         private readonly Object _logContext;
         private readonly Transform _poolRoot;
         private readonly List<EnvironmentPropDefinition> _availableProps = new();
         private readonly List<PropFootprint> _placedProps = new();
         private readonly Dictionary<GameObject, ComponentPool<Transform>> _pools = new();
+        private readonly List<SpawnedProp> _spawnedProps = new();
 
+        private float _horizontalBoundsMultiplier = 1f;
         private EnvironmentBiomeDefinition _biome;
         private EnvironmentBiomeLayoutSettings _layout;
         private float _trackHalfWidth;
@@ -66,11 +82,19 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             poolRoot.SetActive(false);
         }
 
-        public void Initialize(EnvironmentGenerationSettings settings, EnvironmentBiomeDefinition biome)
+        public IReadOnlyList<SpawnedProp> SpawnedProps => _spawnedProps;
+
+        public void Initialize(
+            EnvironmentGenerationSettings settings,
+            EnvironmentBiomeDefinition biome,
+            float horizontalBoundsMultiplier = 1f)
         {
             _biome = biome;
             _layout = biome.Layout;
+
             _trackHalfWidth = settings.TrackWidth * 0.5f;
+
+            _horizontalBoundsMultiplier = Mathf.Max(1f, horizontalBoundsMultiplier);
         }
 
         public void GenerateSideProps(
@@ -151,6 +175,8 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             {
                 pool.Reset();
             }
+
+            _spawnedProps.Clear();
         }
 
         private int CollectAvailableProps(int level)
@@ -265,34 +291,42 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
                         rotation,
                         scale);
 
+                Bounds placementBounds = ExpandBoundsXZ(bounds, _horizontalBoundsMultiplier);
+
                 if (alignToTrack)
                 {
                     AlignBoundsToTrack(
                         ref position,
-                        ref bounds,
+                        ref placementBounds,
                         side,
                         targetZ);
                 }
 
-                if (HasOverlap(bounds))
+                if (HasOverlap(placementBounds))
                 {
                     continue;
                 }
 
-                SpawnProp(
+                Transform instanceTransform = SpawnProp(
                     prop.Prefab,
                     context.EnvironmentRoot,
                     position,
                     rotation,
                     scale);
 
-                _placedProps.Add(new PropFootprint(bounds));
+                _spawnedProps.Add(
+                    new SpawnedProp(
+                        instanceTransform,
+                        prop.LocalBounds));
+
+                _placedProps.Add(
+                    new PropFootprint(placementBounds));
 
                 return;
             }
          }
 
-        private void SpawnProp(
+        private Transform SpawnProp(
             GameObject prefab,
             Transform environmentRoot,
             Vector3 position,
@@ -306,6 +340,8 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             instanceTransform.localPosition = position;
             instanceTransform.localRotation = rotation;
             instanceTransform.localScale = scale;
+
+            return instanceTransform;
         }
 
         private Transform AcquireProp(GameObject prefab)
@@ -372,6 +408,23 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             }
 
             return false;
+        }
+
+        private static Bounds ExpandBoundsXZ(Bounds bounds, float multiplier)
+        {
+            if (multiplier <= 1f)
+            {
+                return bounds;
+            }
+
+            Vector3 size = bounds.size;
+
+            size.x *= multiplier;
+            size.z *= multiplier;
+
+            bounds.size = size;
+
+            return bounds;
         }
 
         private static bool GetSide(int slotIndex, bool firstPropOnLeft, Random random)

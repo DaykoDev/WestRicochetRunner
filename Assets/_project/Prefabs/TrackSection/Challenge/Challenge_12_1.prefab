@@ -422,7 +422,7 @@ GameObject:
   - component: {fileID: 4939141259033580580}
   - component: {fileID: 1884703691990034293}
   - component: {fileID: 9114065956058386549}
-  - component: {fileID: 129101862475547984}
+  - component: {fileID: 655499127139902451}
   m_Layer: 0
   m_Name: Challenge_12_1
   m_TagString: Untagged
@@ -478,22 +478,16 @@ MonoBehaviour:
   _localOffset: {x: 0, y: 0.5, z: 0}
   _cellSize: 1.5
   _catalog: {fileID: 11400000, guid: 680ef9debb2ca774980f6d724221b321, type: 2}
-  _randomCells: 000000000000000100000100000100000100000000000000000101010100010000000001000001010000010100000101000100000100010100000101000100000100000101010100000100000100
+  _randomCells: 000000000000000000000000000000000000000100000100010001010001010000000001000000000000000100000100010001010001000000000000000000000000010101010101000000000000
   _fixedPlacements:
-  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
-    _anchor: {x: 2, y: 12}
-  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
-    _anchor: {x: 3, y: 12}
-  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
-    _anchor: {x: 2, y: 9}
-  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
-    _anchor: {x: 3, y: 9}
-  - _prefab: {fileID: -9149338031722823230, guid: 30cd294be5a339843abc0ddc52d8cb8e, type: 3}
-    _anchor: {x: 2, y: 2}
-  - _prefab: {fileID: -9149338031722823230, guid: 30cd294be5a339843abc0ddc52d8cb8e, type: 3}
-    _anchor: {x: 3, y: 2}
+  - _prefab: {fileID: 6805178334583621407, guid: 8404ca3863751df44903e98c9d985603, type: 3}
+    _anchor: {x: 1, y: 2}
+  - _prefab: {fileID: 6805178334583621407, guid: 8404ca3863751df44903e98c9d985603, type: 3}
+    _anchor: {x: 3, y: 6}
+  - _prefab: {fileID: 6805178334583621407, guid: 8404ca3863751df44903e98c9d985603, type: 3}
+    _anchor: {x: 0, y: 10}
   _size: {x: 6, y: 13}
---- !u!114 &129101862475547984
+--- !u!114 &655499127139902451
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

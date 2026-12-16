@@ -11,6 +11,8 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 {
     public class ObstaclePlacer : MonoBehaviour
     {
+        private const int MovementPhaseSalt = 3001;
+
         [Header("References")]
         [SerializeField] private ObstacleFactory _obstacleFactory;
         [SerializeField] private FinalBonusObstaclePlacer _finalBonusObstaclePlacer;
@@ -24,6 +26,8 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         private readonly List<Obstacle> _regularObstacles = new();
         private readonly List<Vector2Int> _availableAnchors = new();
+
+        public IReadOnlyList<Obstacle> RegularObstacles => _regularObstacles;
 
         public int PlaceObstacles(
             Transform sectionRoot,
@@ -77,12 +81,15 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 return 0;
             }
 
+            System.Random movementRandom = new(SectionSeedUtility.Create(levelSeed, sectionIndex, MovementPhaseSalt));
+
             int placedCount = PlaceFixedObstacles(
                 grid,
                 sectionRoot,
                 level,
                 obstacleSection,
-                playerPower);
+                playerPower,
+                movementRandom);
 
             if (randomCellCount == 0)
             {
@@ -124,7 +131,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             {
                 Obstacle prefab = GetRandomEntry(entries, random).Prefab;
 
-                Vector2Int size = prefab.GridSize;
+                Vector2Int size = ObstacleFootprintUtility.GetReservedSize(prefab);
                 int footprintCells = size.x * size.y;
 
                 if (footprintCells > targetCells - occupiedCells)
@@ -132,26 +139,19 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                     continue;
                 }
 
-                bool foundAnchor = TryFindAvailableRandomAnchor(
-                    grid,
-                    placementGrid,
-                    size,
-                    random,
-                    out Vector2Int anchor);
-
-                if (foundAnchor == false ||
-                    TryPlaceObstacle(
-                        prefab,
-                        anchor,
-                        grid,
-                        sectionRoot,
-                        level,
-                        obstacleSection,
-                        playerPower) == false)
+                if (TryFindAvailableRandomAnchor(grid, placementGrid, size, random, out Vector2Int anchor) == false)
                 {
                     continue;
                 }
 
+                Obstacle obstacle = PlaceObstacle(prefab, anchor, grid, sectionRoot, level, obstacleSection, playerPower);
+
+                if (obstacle == null)
+                {
+                    continue;
+                }
+
+                StartMovement(obstacle, prefab, grid, movementRandom);
                 placementGrid.TryOccupy(anchor, size);
                 occupiedCells += footprintCells;
                 placedCount++;
@@ -177,36 +177,37 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             Transform sectionRoot,
             int level,
             ObstacleSection section,
-            float playerPower)
+            float playerPower,
+            System.Random movementRandom)
         {
             int placedCount = 0;
 
             foreach (ObstacleGridFixedPlacement placement in grid.FixedPlacements)
             {
-                if (TryPlaceObstacle(
-                    placement.Prefab,
-                    placement.Anchor,
-                    grid,
-                    sectionRoot,
-                    level,
-                    section,
-                    playerPower))
+                Obstacle obstacle = PlaceObstacle(
+                    placement.Prefab, placement.Anchor, grid,
+                    sectionRoot, level, section, playerPower);
+
+                if (obstacle == null)
                 {
-                    placedCount++;
+                    continue;
                 }
+
+                StartMovement(obstacle, placement.Prefab, grid, movementRandom);
+                placedCount++;
             }
 
             return placedCount;
         }
 
-        private bool TryPlaceObstacle(
-            Obstacle prefab,
-            Vector2Int anchor,
-            ObstacleGrid grid,
-            Transform sectionRoot,
-            int level,
-            ObstacleSection section,
-            float playerPower)
+        private Obstacle PlaceObstacle(
+             Obstacle prefab,
+             Vector2Int anchor,
+             ObstacleGrid grid,
+             Transform sectionRoot,
+             int level,
+             ObstacleSection section,
+             float playerPower)
         {
             Obstacle obstacle = _obstacleFactory.Create(
                 prefab,
@@ -220,11 +221,36 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
             if (obstacle == null)
             {
-                return false;
+                return null;
             }
 
             _regularObstacles.Add(obstacle);
-            return true;
+            return obstacle;
+        }
+
+        private static void StartMovement(
+            Obstacle obstacle,
+            Obstacle prefab,
+            ObstacleGrid grid,
+            System.Random movementRandom)
+        {
+            if (obstacle.TryGetComponent(out ObstacleMovement movement) == false)
+            {
+                return;
+            }
+
+            Vector2Int travelCells = movement.GetTravelCells(prefab.GridSize);
+
+            if (travelCells.x <= 0 && travelCells.y <= 0)
+            {
+                return;
+            }
+
+            float phase = movement.RandomizePhase
+                ? (float)movementRandom.NextDouble()
+                : movement.StartPhase;
+
+            movement.Play(travelCells, grid.CellSize, phase);
         }
 
         private int GetTargetCellCount(
@@ -360,7 +386,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                     continue;
                 }
 
-                Vector2Int size = entry.Prefab.GridSize;
+                Vector2Int size = ObstacleFootprintUtility.GetReservedSize(entry.Prefab);
 
                 if (size.x < 1 || size.y < 1 || size.x > gridSize.x || size.y > gridSize.y)
                 {

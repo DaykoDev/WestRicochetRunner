@@ -422,7 +422,7 @@ GameObject:
   - component: {fileID: 4939141259033580580}
   - component: {fileID: 2860023724115067078}
   - component: {fileID: 6329652355398340667}
-  - component: {fileID: 2750498125150479033}
+  - component: {fileID: 5137593390231820080}
   m_Layer: 0
   m_Name: Safe_12_1
   m_TagString: Untagged
@@ -478,22 +478,18 @@ MonoBehaviour:
   _localOffset: {x: 0, y: 0.5, z: 0}
   _cellSize: 1.5
   _catalog: {fileID: 11400000, guid: 680ef9debb2ca774980f6d724221b321, type: 2}
-  _randomCells: 000000000000000001010000000001010000000000000000010100000101000000000000000001010000000101010100010000000001000101010100
+  _randomCells: 000000000000000000000000000100000000000000000000000000000100000000000000000000000000000101010100010000000001000000000000
   _fixedPlacements:
-  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
-    _anchor: {x: 3, y: 3}
-  - _prefab: {fileID: 9070641162431345758, guid: b641652c251f13b46acb2de5c32a0e51, type: 3}
-    _anchor: {x: 2, y: 8}
-  - _prefab: {fileID: 4565276066544996688, guid: d0a69446ed7dddd4096d28ffd605e328, type: 3}
-    _anchor: {x: 1, y: 2}
-  - _prefab: {fileID: 4565276066544996688, guid: 2120dcfb81ae6f948a393e1ab59673c1, type: 3}
-    _anchor: {x: 4, y: 2}
-  - _prefab: {fileID: 4565276066544996688, guid: 95ef1b2d51d232745b942ce1b89485b6, type: 3}
-    _anchor: {x: 0, y: 3}
   - _prefab: {fileID: 4565276066544996688, guid: 5855d3c1ed41bab42a967566089dac57, type: 3}
-    _anchor: {x: 5, y: 3}
+    _anchor: {x: 5, y: 6}
+  - _prefab: {fileID: 4565276066544996688, guid: 95ef1b2d51d232745b942ce1b89485b6, type: 3}
+    _anchor: {x: 0, y: 6}
+  - _prefab: {fileID: 6805178334583621407, guid: 8404ca3863751df44903e98c9d985603, type: 3}
+    _anchor: {x: 1, y: 4}
+  - _prefab: {fileID: 4565276066544996688, guid: ce403693b9f90bf4c84e5fddc16184ba, type: 3}
+    _anchor: {x: 2, y: 2}
   _size: {x: 6, y: 10}
---- !u!114 &2750498125150479033
+--- !u!114 &5137593390231820080
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

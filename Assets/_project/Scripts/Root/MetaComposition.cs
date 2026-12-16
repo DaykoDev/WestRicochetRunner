@@ -4,6 +4,8 @@ using WestRicochet.Gameplay.Upgrades;
 using WestRicochet.Infrastructure;
 using WestRicochet.Infrastructure.Persistence;
 using WestRicochet.Meta;
+using WestRicochet.Meta.Customization;
+using WestRicochet.Meta.Milestones;
 
 namespace WestRicochet.Root
 {
@@ -36,16 +38,31 @@ namespace WestRicochet.Root
                 Wallet,
                 upgradeSettings,
                 new UpgradeCostCalculator(upgradeSettings.CostGrowth));
+
+            Milestones = new MilestoneService(
+                saveData,
+                sceneReferences.MilestoneCatalog,
+                Wallet);
+
+            Skins = new RevolverSkinService(
+                saveData,
+                sceneReferences.RevolverSkinCatalog,
+                Wallet);
+
+            sceneReferences.RevolverSkinApplier.Bind(Skins);
         }
 
         public PlayerProgress Progress { get; }
         public SettingsService Settings { get; }
         public Wallet Wallet { get; }
         public UpgradeService Upgrades { get; }
+        public MilestoneService Milestones { get; }
+        public RevolverSkinService Skins { get; }
 
         public void Dispose()
         {
             Upgrades.Dispose();
+            Skins.Dispose();
         }
     }
 }

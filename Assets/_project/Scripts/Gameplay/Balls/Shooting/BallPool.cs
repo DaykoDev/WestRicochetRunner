@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WestRicochet.Gameplay.Effects;
 using WestRicochet.Infrastructure.Pooling;
@@ -17,6 +18,8 @@ namespace WestRicochet.Gameplay.Balls.Shooting
         [SerializeField] private RicochetFeedback _ricochetFeedback;
 
         private ComponentPool<Ball> _pool;
+
+        public event Action Ricocheted;
 
         private void Awake()
         {
@@ -46,6 +49,8 @@ namespace WestRicochet.Gameplay.Balls.Shooting
                 return;
             }
 
+            ball.Ricocheted += OnBallRicocheted;
+
             ball.SetCamera(_camera);
             ball.SetEffectPool(_effectPool);
             ball.SetExplosionEffectPool(_explosionEffectPool);
@@ -58,6 +63,11 @@ namespace WestRicochet.Gameplay.Balls.Shooting
             }
 
             _ricochetFeedback.Register(ball);
+        }
+
+        private void OnBallRicocheted(Vector3 position)
+        {
+            Ricocheted?.Invoke();
         }
     }
 }

@@ -17,6 +17,8 @@ namespace WestRicochet.Gameplay.Rewards.Flow
         private bool _completionRewardGranted;
 
         public event Action<int> CollectedThisRunChanged;
+        public event Action ObstacleDestroyed;
+        public event Action<int> GameplayCoinsCollected;
 
         public int CollectedThisRun { get; private set; }
 
@@ -125,6 +127,9 @@ namespace WestRicochet.Gameplay.Rewards.Flow
         private void OnObstacleDestroyed(Obstacle obstacle)
         {
             obstacle.Defeated -= OnObstacleDestroyed;
+
+            ObstacleDestroyed?.Invoke();
+
             _registeredObstacles.Remove(obstacle);
 
             int reward = obstacle.Income;
@@ -137,6 +142,7 @@ namespace WestRicochet.Gameplay.Rewards.Flow
             if (_dropSpawner == null)
             {
                 AddCollectedCoins(reward);
+                GameplayCoinsCollected?.Invoke(reward);
                 return;
             }
 
@@ -149,6 +155,7 @@ namespace WestRicochet.Gameplay.Rewards.Flow
         private void OnDropCollected(int amount)
         {
             AddCollectedCoins(amount);
+            GameplayCoinsCollected?.Invoke(amount);
         }
 
         private void UnregisterAllObstacles()

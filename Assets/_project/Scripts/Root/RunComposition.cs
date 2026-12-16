@@ -43,6 +43,11 @@ namespace WestRicochet.Root
                 meta.Upgrades,
                 sceneReferences.RunRewardCollector);
 
+            ProgressTracker = new RunProgressTracker(
+                sceneReferences.BallPool,
+                sceneReferences.RunRewardCollector,
+                meta.Milestones);
+
             FinalRewardState = new FinalRewardState();
 
             MainMenuState = new MainMenuState(RunState, meta.Upgrades);
@@ -73,7 +78,8 @@ namespace WestRicochet.Root
                 SecondChance,
                 adsService,
                 meta.Wallet,
-                sceneReferences.RunRewardCollector);
+                sceneReferences.RunRewardCollector,
+                meta.Milestones);
         }
 
         public SecondChanceFlow SecondChance { get; }
@@ -84,6 +90,7 @@ namespace WestRicochet.Root
         public BootstrapState BootstrapState { get; }
         public MainMenuState MainMenuState { get; }
         public RunState RunState { get; }
+        public RunProgressTracker ProgressTracker { get; }
         public FinalRewardState FinalRewardState { get; }
         public VictoryState VictoryState { get; }
         public DefeatState DefeatState { get; }
@@ -94,6 +101,7 @@ namespace WestRicochet.Root
 
         public void Dispose()
         {
+            ProgressTracker?.Dispose();
             GameFlow?.Dispose();
             FinalRewardRetry?.Dispose();
 

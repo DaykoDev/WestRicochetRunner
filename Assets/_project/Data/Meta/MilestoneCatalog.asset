@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02855ffd935d0cf4f9d9daa5ae81fe7a, type: 3}
+  m_Name: MilestoneCatalog
+  m_EditorClassIdentifier: 
+  _tracks:
+  - _type: 0
+    _firstTargetValue: 100
+    _targetValueStep: 200
+    _firstCoinReward: 50
+    _coinRewardStep: 25
+    _localizationKey: Milestones.Ricochets
+  - _type: 1
+    _firstTargetValue: 50
+    _targetValueStep: 50
+    _firstCoinReward: 50
+    _coinRewardStep: 25
+    _localizationKey: Milestones.Obstacles
+  - _type: 2
+    _firstTargetValue: 5
+    _targetValueStep: 5
+    _firstCoinReward: 50
+    _coinRewardStep: 25
+    _localizationKey: Milestones.Levels
+  - _type: 3
+    _firstTargetValue: 100
+    _targetValueStep: 100
+    _firstCoinReward: 50
+    _coinRewardStep: 25
+    _localizationKey: Milestones.Coins

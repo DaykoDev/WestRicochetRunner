@@ -11,5 +11,11 @@ namespace WestRicochet.Infrastructure.Localization
         public const string ExplosiveBallsGate = "Gate.ExplosiveBalls";
         public const string PiercingBallsGate = "Gate.PiercingBalls";
         public const string FanFireGate = "Gate.FanFire";
+
+        public const string MilestoneClaim = "Milestones.Claim";
+        public const string MilestoneClaimed = "Milestones.Claimed";
+        public const string SkinBuy = "Customization.Buy";
+        public const string SkinSelect = "Customization.Select";
+        public const string SkinSelected = "Customization.Selected";
     }
 }

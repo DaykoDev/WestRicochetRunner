@@ -31,6 +31,7 @@ namespace WestRicochet.Gameplay.Player.Feedback
                 _playerHealth.HealthChanged += OnHealthChanged;
 
                 _lastHealth = _playerHealth.CurrentHealth;
+                _hasLastHealth = true;
             }
         }
 
@@ -40,6 +41,8 @@ namespace WestRicochet.Gameplay.Player.Feedback
             {
                 _playerHealth.HealthChanged -= OnHealthChanged;
             }
+
+            _hasLastHealth = false;
         }
 
         private void OnHealthChanged(int currentHealth, int maxHealth)

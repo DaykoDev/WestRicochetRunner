@@ -29,6 +29,9 @@ namespace WestRicochet.Gameplay.Obstacles
         private Vector3 _initialScale;
         private Material[] _materials = Array.Empty<Material>();
         private Color[] _defaultColors = Array.Empty<Color>();
+        private float _hitScaleMultiplier = 1f;
+        private Vector3 _bounceScale = Vector3.one;
+        public bool CanBounce => _visualRoot != null && _visualRoot != gameObject;
 
         private void Awake()
         {
@@ -71,6 +74,56 @@ namespace WestRicochet.Gameplay.Obstacles
             _destructionEffectPool = effectPool;
         }
 
+        public void SetBounceScale(float horizontalScale, float verticalScale)
+        {
+            if (CanBounce == false)
+            {
+                return;
+            }
+
+            _bounceScale = new Vector3(
+                horizontalScale,
+                verticalScale,
+                horizontalScale);
+
+            ApplyScale();
+        }
+
+        public void ResetBounce()
+        {
+            _bounceScale = Vector3.one;
+
+            ApplyScale();
+        }
+
+        private void SetHitScale(float multiplier)
+        {
+            _hitScaleMultiplier = multiplier;
+
+            ApplyScale();
+        }
+
+        private void ApplyScale()
+        {
+            if (_scaleTarget == null)
+            {
+                return;
+            }
+
+            _scaleTarget.localScale = new Vector3(
+                _initialScale.x *
+                _bounceScale.x *
+                _hitScaleMultiplier,
+
+                _initialScale.y *
+                _bounceScale.y *
+                _hitScaleMultiplier,
+
+                _initialScale.z *
+                _bounceScale.z *
+                _hitScaleMultiplier);
+        }
+
         private void OnHealthChanged(int currentHealth, int maxHealth)
         {
             if (currentHealth <= 0)
@@ -109,6 +162,7 @@ namespace WestRicochet.Gameplay.Obstacles
 
         private void OnReturnedToPool(Obstacle _)
         {
+            ResetBounce();
             ResetVisual();
         }
 
@@ -123,11 +177,17 @@ namespace WestRicochet.Gameplay.Obstacles
             RestoreScaleAndColor();
 
             float halfDuration = _hitDuration * 0.5f;
-            Vector3 hitScale = _initialScale * (1f + _hitScaleAmount);
+            float enlargedScale = 1f + _hitScaleAmount;
 
             _hitSequence = DOTween.Sequence();
 
-            _hitSequence.Append(_scaleTarget.DOScale(hitScale, halfDuration).SetEase(Ease.OutQuad));
+            _hitSequence.Append(
+                DOVirtual.Float(
+                        1f,
+                        enlargedScale,
+                        halfDuration,
+                        SetHitScale)
+                    .SetEase(Ease.OutQuad));
 
             _hitSequence.Join(
                 DOVirtual.Float(
@@ -138,7 +198,11 @@ namespace WestRicochet.Gameplay.Obstacles
                     .SetEase(Ease.OutQuad));
 
             _hitSequence.Append(
-                _scaleTarget.DOScale(_initialScale, halfDuration)
+                DOVirtual.Float(
+                        enlargedScale,
+                        1f,
+                        halfDuration,
+                        SetHitScale)
                     .SetEase(Ease.InQuad));
 
             _hitSequence.Join(
@@ -181,11 +245,9 @@ namespace WestRicochet.Gameplay.Obstacles
 
         private void RestoreScaleAndColor()
         {
-            if (_scaleTarget != null)
-            {
-                _scaleTarget.localScale = _initialScale;
-            }
+            _hitScaleMultiplier = 1f;
 
+            ApplyScale();
             RestoreColors();
         }
 

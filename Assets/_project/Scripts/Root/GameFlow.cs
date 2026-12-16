@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System;
 using WestRicochet.Gameplay.Level.Generation;
 using WestRicochet.Gameplay.Player.Damage;
@@ -6,6 +7,7 @@ using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Gameplay.Run;
 using WestRicochet.Infrastructure.Ads;
 using WestRicochet.Meta;
+using WestRicochet.Meta.Milestones;
 using WestRicochet.StateMachine;
 using WestRicochet.StateMachine.States;
 
@@ -13,6 +15,8 @@ namespace WestRicochet.Root
 {
     public sealed class GameFlow : IDisposable
     {
+        private const float FinalBonusDamageDelay = 0.7f;
+
         private readonly GameStateMachine _stateMachine;
         private readonly PlayerProgress _playerProgress;
         private readonly PlayerHealth _playerHealth;
@@ -22,9 +26,12 @@ namespace WestRicochet.Root
         private readonly AdsService _adsService;
         private readonly Wallet _wallet;
         private readonly RunRewardCollector _rewardCollector;
+        private readonly MilestoneService _milestones;
 
         private bool _isDisposed;
         private bool _isFinalBonusActive;
+        private Tween _victoryTransition;
+        private bool _isFinalBonusOutcomeChosen;
 
         public GameFlow(
             GameStateMachine stateMachine,
@@ -35,7 +42,8 @@ namespace WestRicochet.Root
             SecondChanceFlow secondChanceFlow,
             AdsService adsService,
             Wallet wallet,
-            RunRewardCollector rewardCollector)
+            RunRewardCollector rewardCollector,
+            MilestoneService milestones)
         {
             _stateMachine = stateMachine;
             _playerProgress = playerProgress;
@@ -46,6 +54,7 @@ namespace WestRicochet.Root
             _adsService = adsService;
             _wallet = wallet;
             _rewardCollector = rewardCollector;
+            _milestones = milestones;
 
             Subscribe();
         }
@@ -95,7 +104,14 @@ namespace WestRicochet.Root
 
         public void AbortRun()
         {
-            _wallet.Remove(_rewardCollector.CollectedThisRun);
+            int collectedCoins = _rewardCollector.CollectedThisRun;
+
+            _wallet.Remove(collectedCoins);
+
+            _milestones.RemoveProgress(
+                MilestoneType.CoinsCollected,
+                collectedCoins);
+
             ReturnToMainMenu();
         }
 
@@ -120,6 +136,8 @@ namespace WestRicochet.Root
 
             _rewardCollector.GrantCompletionReward(_playerProgress.CurrentLevel);
 
+            _milestones.AddProgress(MilestoneType.LevelsCompleted, 1);
+
             _playerProgress.CompleteCurrentLevel();
 
             _stateMachine.Enter<VictoryState>();
@@ -133,6 +151,10 @@ namespace WestRicochet.Root
             }
 
             _isDisposed = true;
+
+            _victoryTransition?.Kill();
+            _victoryTransition = null;
+
             Unsubscribe();
         }
 
@@ -166,7 +188,30 @@ namespace WestRicochet.Root
         {
             if (_isFinalBonusActive)
             {
-                _runState.RequestWin();
+                if (_isFinalBonusOutcomeChosen)
+                {
+                    return;
+                }
+
+                _isFinalBonusOutcomeChosen = true;
+
+                _runState.StopRunSystems();
+
+                _victoryTransition = DOVirtual.DelayedCall(
+                    FinalBonusDamageDelay,
+                    () =>
+                    {
+                        _victoryTransition = null;
+
+                        if (_isDisposed ||
+                            _isFinalBonusActive == false)
+                        {
+                            return;
+                        }
+
+                        _runState.RequestWin();
+                    });
+
                 return;
             }
 
@@ -186,10 +231,12 @@ namespace WestRicochet.Root
 
         private void OnFinalBonusCompleted()
         {
-            if (_isFinalBonusActive == false)
+            if (_isFinalBonusActive == false || _isFinalBonusOutcomeChosen)
             {
                 return;
             }
+
+            _isFinalBonusOutcomeChosen = true;
 
             _stateMachine.Enter<FinalRewardState>();
         }
@@ -217,7 +264,12 @@ namespace WestRicochet.Root
 
         private void ResetFinalBonus()
         {
+            _victoryTransition?.Kill();
+            _victoryTransition = null;
+
+            _isFinalBonusOutcomeChosen = false;
             _isFinalBonusActive = false;
+
             _playerHealth.SetOneHitDeathEnabled(false);
         }
     }

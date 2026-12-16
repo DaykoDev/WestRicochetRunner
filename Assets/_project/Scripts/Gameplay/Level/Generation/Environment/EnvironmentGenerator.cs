@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
+using WestRicochet.Gameplay.Obstacles.Core;
+using WestRicochet.Gameplay.Run;
 using Random = System.Random;
 
 namespace WestRicochet.Gameplay.Level.Generation.Environment
@@ -19,6 +22,10 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
         [Header("Lighting")]
         [SerializeField] private SunLightingController _lightingController;
 
+        [Header("Bonus Levels")]
+        [SerializeField] private BonusLevelSettings _bonusLevelSettings;
+
+        private EnvironmentBounceAnimator _bounceAnimator;
         private EnvironmentBiomeDefinition _currentBiome;
         private EnvironmentEffectDefinition _currentEffect;
 
@@ -36,6 +43,13 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
                 _lightingController);
 
             _propPlacer = new EnvironmentPropPlacer(this, transform);
+
+            _bounceAnimator = new EnvironmentBounceAnimator();
+        }
+
+        private void Update()
+        {
+            _bounceAnimator?.Tick(Time.deltaTime);
         }
 
         private void OnDestroy()
@@ -116,7 +130,8 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             Vector3 trackStart,
             Vector3 trackEnd,
             int level,
-            int levelSeed)
+            int levelSeed,
+            IReadOnlyList<Obstacle> bounceObstacles)
         {
             ReleasePropsAndDestroyRoot();
 
@@ -179,7 +194,16 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
                     0,
                     PropSeedSalt));
 
-            _propPlacer.Initialize(_settings, _currentBiome);
+            bool useBounce = ShouldUseBounce(level);
+
+            float horizontalBoundsMultiplier = useBounce
+                ? _bonusLevelSettings.EnvironmentBounce.MaxHorizontalScale
+                : 1f;
+
+            _propPlacer.Initialize(
+                _settings,
+                _currentBiome,
+                horizontalBoundsMultiplier);
 
             _propPlacer.GenerateSideProps(
                 environmentRoot,
@@ -187,7 +211,19 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
                 level,
                 random);
 
+            if (useBounce)
+            {
+                _bounceAnimator.Prepare(
+                    _propPlacer.SpawnedProps,
+                    bounceObstacles,
+                    _bonusLevelSettings.EnvironmentBounce);
+            }
+
             return true;
+        }
+        public void SetBouncePlaying(bool isPlaying)
+        {
+            _bounceAnimator?.SetPlaying(isPlaying);
         }
 
         public bool TryGetTrackMaterials(out Material trackMaterial, out Material curbMaterial)
@@ -224,6 +260,8 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
 
         private void ReleasePropsAndDestroyRoot()
         {
+            _bounceAnimator?.Stop();
+
             _propPlacer?.ReleaseProps();
 
             DestroyInstanceRoot();
@@ -238,6 +276,14 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
 
             Destroy(_instanceRoot);
             _instanceRoot = null;
+        }
+
+        private bool ShouldUseBounce(int level)
+        {
+            return _bonusLevelSettings != null &&
+                   _bonusLevelSettings.EnvironmentBounceEnabled &&
+                   _bonusLevelSettings.EnvironmentBounce != null &&
+                   _bonusLevelSettings.IsBonusLevel(level);
         }
     }
 }

@@ -11,6 +11,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
         private static readonly Color SpawnCellColor = new(0.2f, 0.9f, 0.2f, 0.35f);
         private static readonly Color EmptyCellColor = new(0.9f, 0.2f, 0.2f, 0.25f);
         private static readonly Color LineColor = new(1f, 1f, 1f, 0.5f);
+        private static readonly Color MovingCellColor = new(0.95f, 0.55f, 0.15f, 0.4f);
 
         private const float MinimumCellSize = 0.5f;
         private const float CellVisualScale = 0.96f;
@@ -40,6 +41,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         public int RandomCellCount => CountCells(_randomCells);
         public bool HasCustomPlacements => _fixedPlacements?.Count > 0 || RandomCellCount > 0;
+        public float CellSize => _cellSize;
 
         private void Awake()
         {
@@ -153,7 +155,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 return false;
             }
 
-            Vector2Int size = prefab.GridSize;
+            Vector2Int size = ObstacleFootprintUtility.GetReservedSize(prefab);
 
             if (CanUseFootprint(anchor, size) == false)
             {
@@ -245,7 +247,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                         return false;
                     }
 
-                    if (placementGrid.TryOccupy(placement.Anchor, placement.Prefab.GridSize) == false)
+                    if (placementGrid.TryOccupy(placement.Anchor, placement.ReservedSize) == false)
                     {
                         error =
                             $"Invalid fixed placement of '{placement.Prefab.name}' " +
@@ -467,19 +469,29 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 {
                     Vector2Int cell = new(x, z);
 
-                    bool hasObstacle =
-                        IsRandomCell(cell) ||
-                        GetFixedPlacementAt(cell) != null;
-
-                    Gizmos.color = hasObstacle
-                        ? SpawnCellColor
-                        : EmptyCellColor;
+                    Gizmos.color = GetCellColor(cell);
 
                     Vector3 center = GetLocalCenter(cell, Vector2Int.one);
                     center.y += CellVisualCenterOffset;
                     Gizmos.DrawCube(center, cellScale);
                 }
             }
+        }
+
+        private Color GetCellColor(Vector2Int cell)
+        {
+            ObstacleGridFixedPlacement placement = GetFixedPlacementAt(cell);
+
+            if (placement != null)
+            {
+                return placement.TravelCells == Vector2Int.zero
+                    ? SpawnCellColor
+                    : MovingCellColor;
+            }
+
+            return IsRandomCell(cell)
+                ? SpawnCellColor
+                : EmptyCellColor;
         }
 
         private void DrawLines()

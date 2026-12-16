@@ -141,3 +141,63 @@ MonoBehaviour:
     _ru: "\u0415\u0449\u0451 \u043F\u043E\u043F\u044B\u0442\u043A\u0430"
     _en: Try Again
     _tr: Tekrar Dene
+  - _key: Milestones.Claim
+    _ru: "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C"
+    _en: Claim
+    _tr: Al
+  - _key: Milestones.Claimed
+    _ru: "\u041F\u043E\u043B\u0443\u0447\u0435\u043D\u043E"
+    _en: Claimed
+    _tr: "Al\u0131nd\u0131"
+  - _key: Customization.Buy
+    _ru: "\u041A\u0443\u043F\u0438\u0442\u044C: {0}"
+    _en: 'Buy: {0}'
+    _tr: "Sat\u0131n al: {0}"
+  - _key: Customization.Select
+    _ru: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C"
+    _en: Select
+    _tr: "Se\xE7"
+  - _key: Customization.Selected
+    _ru: "\u0412\u044B\u0431\u0440\u0430\u043D\u043E"
+    _en: Selected
+    _tr: "Se\xE7ildi"
+  - _key: Milestones.Ricochets
+    _ru: "\u0420\u0438\u043A\u043E\u0448\u0435\u0442\u044B"
+    _en: Ricochets
+    _tr: Sekmeler
+  - _key: Milestones.Obstacles
+    _ru: "\u041F\u0440\u0435\u043F\u044F\u0442\u0441\u0442\u0432\u0438\u044F"
+    _en: Obstacles
+    _tr: Engeller
+  - _key: Milestones.Levels
+    _ru: "\u0423\u0440\u043E\u0432\u043D\u0438"
+    _en: Levels
+    _tr: Seviyeler
+  - _key: Milestones.Coins
+    _ru: "\u041C\u043E\u043D\u0435\u0442\u044B"
+    _en: Coins
+    _tr: "Alt\u0131nlar"
+  - _key: Skins.Sheriff
+    _ru: "\u0428\u0435\u0440\u0438\u0444"
+    _en: Sheriff
+    _tr: "\u015Eerif"
+  - _key: Skins.Brass
+    _ru: "\u041B\u0430\u0442\u0443\u043D\u044C"
+    _en: Brass
+    _tr: "Pirin\xE7"
+  - _key: Skins.BlackPowder
+    _ru: "\u0427\u0451\u0440\u043D\u044B\u0439 \u043F\u043E\u0440\u043E\u0445"
+    _en: Black Powder
+    _tr: Kara Barut
+  - _key: Collection.Title
+    _ru: "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F"
+    _en: Collection
+    _tr: Koleksiyon
+  - _key: Collection.Milestones
+    _ru: "\u041D\u0430\u0433\u0440\u0430\u0434\u044B"
+    _en: Milestones
+    _tr: "Ba\u015Far\u0131mlar"
+  - _key: Collection.Skins
+    _ru: "\u0420\u0435\u0432\u043E\u043B\u044C\u0432\u0435\u0440\u044B"
+    _en: Revolvers
+    _tr: Tabancalar

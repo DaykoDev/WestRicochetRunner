@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using WestRicochet.Infrastructure.Localization;
@@ -10,6 +11,8 @@ namespace WestRicochet.UI.Screens
 {
     public class MainMenuScreen : MonoBehaviour
     {
+        private readonly Dictionary<PermanentUpgradeType, UpgradePurchaseView> _views = new();
+
         [Header("Progress")]
         [SerializeField] private LocalizedText _levelText;
 
@@ -26,23 +29,35 @@ namespace WestRicochet.UI.Screens
         [Header("Permanent Upgrades")]
         [SerializeField] private UpgradePurchaseView[] _upgradeViews;
 
-        private readonly Dictionary<PermanentUpgradeType, UpgradePurchaseView> _views = new();
+        [Header("Milestones")]
+        [SerializeField] private Button _milestonesButton;
+        [SerializeField] private GameObject _milestonesBadgeRoot;
+        [SerializeField] private TMP_Text _milestonesBadgeText;
+
+        [Header("Customization")]
+        [SerializeField] private Button _customizationButton;
+
+        private int _lastMilestonesBadgeCount = -1;
 
         public event Action StartClicked;
         public event Action CoinsRewardClicked;
         public event Action SettingsClicked;
         public event Action LeaderboardClicked;
         public event Action<PermanentUpgradeType> UpgradePurchaseRequested;
+        public event Action MilestonesClicked;
+        public event Action CustomizationClicked;
 
         private void Awake()
         {
             if (_startButton == null ||
                 _coinsRewardButton == null ||
                 _settingsButton == null ||
-                _leaderboardButton == null)
+                _leaderboardButton == null ||
+                _milestonesButton == null ||
+                _customizationButton == null)
             {
                 Debug.LogError(
-                    "MainMenuScreen: All buttons must be assigned.",
+                    "MainMenuScreen: all menu buttons must be assigned.",
                     this);
 
                 enabled = false;
@@ -77,6 +92,8 @@ namespace WestRicochet.UI.Screens
             _coinsRewardButton.onClick.AddListener(OnCoinsRewardClicked);
             _settingsButton.onClick.AddListener(OnSettingsClicked);
             _leaderboardButton.onClick.AddListener(OnLeaderboardClicked);
+            _milestonesButton.onClick.AddListener(OnMilestonesClicked);
+            _customizationButton.onClick.AddListener(OnCustomizationClicked);
 
             foreach (UpgradePurchaseView view in _views.Values)
             {
@@ -90,10 +107,12 @@ namespace WestRicochet.UI.Screens
 
         private void OnDisable()
         {
-            _startButton?.onClick.RemoveListener(OnStartClicked);
-            _coinsRewardButton?.onClick.RemoveListener(OnCoinsRewardClicked);
-            _settingsButton?.onClick.RemoveListener(OnSettingsClicked);
-            _leaderboardButton?.onClick.RemoveListener(OnLeaderboardClicked);
+            _startButton.onClick.RemoveListener(OnStartClicked);
+            _coinsRewardButton.onClick.RemoveListener(OnCoinsRewardClicked);
+            _settingsButton.onClick.RemoveListener(OnSettingsClicked);
+            _leaderboardButton.onClick.RemoveListener(OnLeaderboardClicked);
+            _milestonesButton.onClick.RemoveListener(OnMilestonesClicked);
+            _customizationButton.onClick.RemoveListener(OnCustomizationClicked);
 
             foreach (UpgradePurchaseView view in _views.Values)
             {
@@ -199,6 +218,36 @@ namespace WestRicochet.UI.Screens
             {
                 view.Root.SetActive(isUnlocked);
             }
+        }
+
+        public void SetMilestonesBadge(int count)
+        {
+            if (_lastMilestonesBadgeCount == count)
+            {
+                return;
+            }
+
+            _lastMilestonesBadgeCount = count;
+
+            if (_milestonesBadgeRoot != null)
+            {
+                _milestonesBadgeRoot.SetActive(count > 0);
+            }
+
+            if (_milestonesBadgeText != null)
+            {
+                _milestonesBadgeText.text = count.ToString();
+            }
+        }
+
+        private void OnMilestonesClicked()
+        {
+            MilestonesClicked?.Invoke();
+        }
+
+        private void OnCustomizationClicked()
+        {
+            CustomizationClicked?.Invoke();
         }
 
         private void OnUpgradePurchaseRequested(PermanentUpgradeType type)

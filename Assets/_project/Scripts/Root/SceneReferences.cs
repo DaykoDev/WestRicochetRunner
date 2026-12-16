@@ -8,10 +8,13 @@ using WestRicochet.Gameplay.Level.Runtime;
 using WestRicochet.Gameplay.Obstacles.Spawning;
 using WestRicochet.Gameplay.Player;
 using WestRicochet.Gameplay.Player.Damage;
+using WestRicochet.Gameplay.Player.Visuals;
 using WestRicochet.Gameplay.Rewards;
 using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Infrastructure.Ads;
 using WestRicochet.Meta;
+using WestRicochet.Meta.Customization;
+using WestRicochet.Meta.Milestones;
 using WestRicochet.UI;
 using WestRicochet.UI.Screens;
 using YG;
@@ -50,6 +53,19 @@ namespace WestRicochet.Root
 
         [SerializeField] private AudioMixer _audioMixer;
 
+        [Header("Milestones")]
+        [SerializeField] private MilestonesScreen _milestonesScreen;
+        [SerializeField] private MilestoneCatalog _milestoneCatalog;
+
+        [Header("Customization")]
+        [SerializeField] private CustomizationScreen _customizationScreen;
+        [SerializeField] private RevolverSkinCatalog _revolverSkinCatalog;
+        [SerializeField] private CustomizationCameraController _customizationCamera;
+
+        [Header("Gameplay Services")]
+        [SerializeField] private BallPool _ballPool;
+        [SerializeField] private RevolverSkinApplier _revolverSkinApplier;
+        
         public MainMenuScreen MainMenuScreen => _mainMenuScreen;
         public RunScreen RunScreen => _runScreen;
         public FinalRewardScreen FinalRewardScreen => _finalRewardScreen;
@@ -75,6 +91,14 @@ namespace WestRicochet.Root
         public LeaderboardYG LeaderboardYG => _leaderboard;
 
         public AudioMixer AudioMixer => _audioMixer;
+
+        public MilestonesScreen MilestonesScreen => _milestonesScreen;
+        public MilestoneCatalog MilestoneCatalog => _milestoneCatalog;
+        public CustomizationScreen CustomizationScreen => _customizationScreen;
+        public RevolverSkinCatalog RevolverSkinCatalog => _revolverSkinCatalog;
+        public CustomizationCameraController CustomizationCamera => _customizationCamera;
+        public BallPool BallPool => _ballPool;
+        public RevolverSkinApplier RevolverSkinApplier => _revolverSkinApplier;
 
         public bool TryValidate(out string errorMessage)
         {
@@ -105,6 +129,14 @@ namespace WestRicochet.Root
             ValidateReference(_leaderboard, nameof(_leaderboard), errors);
 
             ValidateReference(_audioMixer, nameof(_audioMixer), errors);
+
+            ValidateReference(_milestonesScreen, nameof(_milestonesScreen), errors);
+            ValidateReference(_milestoneCatalog, nameof(_milestoneCatalog), errors);
+            ValidateReference(_customizationScreen, nameof(_customizationScreen), errors);
+            ValidateReference(_revolverSkinCatalog, nameof(_revolverSkinCatalog), errors);
+            ValidateReference(_customizationCamera, nameof(_customizationCamera), errors);
+            ValidateReference(_ballPool, nameof(_ballPool), errors);
+            ValidateReference(_revolverSkinApplier, nameof(_revolverSkinApplier), errors);
 
             if (errors.Count == 0)
             {

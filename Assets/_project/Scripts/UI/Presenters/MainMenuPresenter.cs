@@ -34,6 +34,7 @@ namespace WestRicochet.UI.Presenters
         public event Action StartRequested;
         public event Action SettingsRequested;
         public event Action LeaderboardRequested;
+        public event Action Exited;
 
         public void HandleStateEntered()
         {
@@ -48,6 +49,7 @@ namespace WestRicochet.UI.Presenters
         public void HandleStateExited()
         {
             _screen.Hide();
+            Exited?.Invoke();
         }
 
         public void Dispose()
@@ -135,6 +137,11 @@ namespace WestRicochet.UI.Presenters
 
         private void OnBalanceChanged(int balance)
         {
+            if (_screen.gameObject.activeSelf == false)
+            {
+                return;
+            }
+
             _screen.SetCoins(balance);
             RefreshAllUpgradeViews();
         }

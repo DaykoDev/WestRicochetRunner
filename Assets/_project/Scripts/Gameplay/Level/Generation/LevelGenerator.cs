@@ -95,7 +95,8 @@ namespace WestRicochet.Gameplay.Level.Generation
                     _buildAnchorPosition,
                     trackEndPosition,
                     level,
-                    seed) == false)
+                    seed,
+                    _obstaclePlacer.RegularObstacles) == false)
             {
                 return FailBuild();
             }
@@ -149,6 +150,11 @@ namespace WestRicochet.Gameplay.Level.Generation
 
             _spawnedSections.Clear();
             DistanceToFinish = 0f;
+        }
+
+        public void SetBouncePlaying(bool isPlaying)
+        {
+            _environmentGenerator?.SetBouncePlaying(isPlaying);
         }
 
         private bool ValidateReferences()

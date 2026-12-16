@@ -64,7 +64,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e995a148ea1514ba0e5f99909fdd67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _minLevel: 12
+  _minLevel: 16
   _type: 4
   _initialBonus: 1
   _bonusPerBall: 1

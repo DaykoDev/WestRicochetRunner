@@ -40,11 +40,14 @@ namespace WestRicochet.Infrastructure.Persistence
 
             try
             {
-                PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+                string json = JsonUtility.ToJson(data);
+
+                PlayerPrefs.SetString(SaveKey, json);
+                PlayerPrefs.Save();
             }
             catch (Exception exception)
             {
-                Debug.LogError($"Failed to prepare local save: {exception.Message}");
+                Debug.LogError($"Failed to save local progress: {exception.Message}");
             }
         }
 

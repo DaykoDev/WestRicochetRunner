@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Safe_12_1_Data
   m_EditorClassIdentifier: 
   _type: 1
-  _prefab: {fileID: 8233320011372841500, guid: fec4fee2d0f46bf4aaf1307c9f1dc104, type: 3}
+  _prefab: {fileID: 8233320011372841500, guid: 69552dd185bce0940a0e6ab6a00ccc84, type: 3}
   _minLevel: 12
   _maxLevel: 0
   _selectionWeight: 1

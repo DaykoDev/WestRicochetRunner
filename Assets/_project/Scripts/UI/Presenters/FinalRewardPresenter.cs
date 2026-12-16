@@ -190,7 +190,13 @@ namespace WestRicochet.UI.Presenters
         {
             _selectedIndex = UnityEngine.Random.Range(0, _rewards.Length);
 
-            _selectedReward = Mathf.Max(0, _rewards[_selectedIndex].Amount);
+            FinalRewardData selectedRewardData = _rewards[_selectedIndex];
+
+            _selectedReward = Mathf.Max(
+                0,
+                selectedRewardData.Amount);
+
+            _retryFlow.PrepareOffer(selectedRewardData.Tier);
         }
 
         private int GetPendingTotalReward()

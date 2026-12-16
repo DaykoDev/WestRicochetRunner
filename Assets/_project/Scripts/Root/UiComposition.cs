@@ -17,6 +17,20 @@ namespace WestRicochet.Root
                 meta.Upgrades,
                 run.MenuCoins);
 
+            Milestones = new MilestonesPresenter(
+                sceneReferences.MainMenuScreen,
+                sceneReferences.MilestonesScreen,
+                meta.Milestones,
+                MainMenu);
+
+            Customization = new CustomizationPresenter(
+                sceneReferences.MainMenuScreen,
+                sceneReferences.CustomizationScreen,
+                meta.Skins,
+                sceneReferences.RevolverSkinApplier,
+                sceneReferences.CustomizationCamera,
+                MainMenu);
+
             Run = new RunPresenter(
                 sceneReferences.RunScreen,
                 sceneReferences.PlayerHealth,
@@ -52,6 +66,8 @@ namespace WestRicochet.Root
         }
 
         public MainMenuPresenter MainMenu { get; }
+        public MilestonesPresenter Milestones { get; }
+        public CustomizationPresenter Customization { get; }
         public RunPresenter Run { get; }
         public FinalRewardPresenter FinalReward { get; }
         public VictoryPresenter Victory { get; }
@@ -67,6 +83,8 @@ namespace WestRicochet.Root
             FinalReward.Dispose();
             Victory.Dispose();
             Run.Dispose();
+            Customization.Dispose();
+            Milestones.Dispose();
             MainMenu.Dispose();
         }
     }

@@ -50,6 +50,8 @@ namespace WestRicochet.Gameplay.Obstacles.Types
                 _explosionPool.Get().PlayAt(transform.position);
             }
 
+            Physics.SyncTransforms();
+
             int hitCount = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 _explosionRadius,

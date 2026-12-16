@@ -102,11 +102,19 @@ namespace WestRicochet.StateMachine.States
             return true;
         }
 
+        public void StopRunSystems()
+        {
+            _levelGenerator.SetBouncePlaying(false);
+
+            _trackScroller.StopScrolling();
+            _player.SetControlEnabled(false);
+        }
+
         public void Exit()
         {
             _isRunning = false;
-            _trackScroller.StopScrolling();
-            _player.SetControlEnabled(false);
+
+            StopRunSystems();
 
             Exited?.Invoke();
         }
@@ -173,7 +181,10 @@ namespace WestRicochet.StateMachine.States
 
         private void StartRunSystems()
         {
+            _levelGenerator.SetBouncePlaying(true);
+
             _trackScroller.StartScrolling(_player.ForwardSpeed);
+
             _player.SetControlEnabled(true);
         }
 

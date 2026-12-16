@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 5503518322171080167}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.25, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -254,7 +254,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _obstacle: {fileID: -9149338031722823230}
   _healthText: {fileID: 1077803319727299269}
-  _localOffset: {x: 0, y: 0.1, z: -0.45}
+  _localOffset: {x: 0, y: 0.2, z: -0.45}
 --- !u!136 &7712883219409102173
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -293,6 +293,7 @@ MonoBehaviour:
   _baseHealth: 4
   _contactDamage: 1
   _rewardWeight: 1.5
+  _coinDropCountMultiplier: 1
   _gridSize: {x: 1, y: 1}
 --- !u!114 &7019616062895700397
 MonoBehaviour:
@@ -346,7 +347,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4394863713709996, guid: 0fcfcf0a9cb2e1149a0a38406da3c4ca, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.5
+      value: -0.35
       objectReference: {fileID: 0}
     - target: {fileID: 4394863713709996, guid: 0fcfcf0a9cb2e1149a0a38406da3c4ca, type: 3}
       propertyPath: m_LocalPosition.z

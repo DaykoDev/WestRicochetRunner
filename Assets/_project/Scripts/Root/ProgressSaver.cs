@@ -5,6 +5,8 @@ using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Infrastructure;
 using WestRicochet.Infrastructure.Persistence;
 using WestRicochet.Meta;
+using WestRicochet.Meta.Customization;
+using WestRicochet.Meta.Milestones;
 using WestRicochet.StateMachine.States;
 
 namespace WestRicochet.Root
@@ -21,6 +23,8 @@ namespace WestRicochet.Root
         private readonly RunState _runState;
         private readonly RewardedCoinsFlow _coinsFlow;
         private readonly RewardedMultiplierFlow _multiplierFlow;
+        private readonly MilestoneService _milestones;
+        private readonly RevolverSkinService _skins;
 
         private bool _isDisposed;
         private Tween _settingsSaveTween;
@@ -33,7 +37,9 @@ namespace WestRicochet.Root
             MainMenuState mainMenuState,
             RunState runState,
             RewardedCoinsFlow coinsFlow,
-            RewardedMultiplierFlow multiplierFlow)
+            RewardedMultiplierFlow multiplierFlow,
+            MilestoneService milestones,
+            RevolverSkinService skins)
         {
             _saveService = saveService;
             _playerProgress = playerProgress;
@@ -43,6 +49,8 @@ namespace WestRicochet.Root
             _runState = runState;
             _coinsFlow = coinsFlow;
             _multiplierFlow = multiplierFlow;
+            _milestones = milestones;
+            _skins = skins;
 
             Subscribe();
         }
@@ -54,12 +62,7 @@ namespace WestRicochet.Root
                 return;
             }
 
-            PlayerSaveData data = _playerProgress.CreateSaveData(_wallet.Balance);
-
-            data.SoundVolume = _settingsService.SoundVolume;
-            data.MusicVolume = _settingsService.MusicVolume;
-            data.SoundEnabled = _settingsService.SoundEnabled;
-            data.MusicEnabled = _settingsService.MusicEnabled;
+            PlayerSaveData data = CreateSaveData();
 
             _saveService.Save(data);
             _saveService.Flush();
@@ -72,12 +75,19 @@ namespace WestRicochet.Root
                 return;
             }
 
-            _isDisposed = true;
+            bool hasPendingSave = _settingsSaveTween != null;
 
             _settingsSaveTween?.Kill();
             _settingsSaveTween = null;
 
             Unsubscribe();
+
+            if (hasPendingSave)
+            {
+                SaveAndFlush();
+            }
+
+            _isDisposed = true;
         }
 
         private void Subscribe()
@@ -94,8 +104,12 @@ namespace WestRicochet.Root
             _runState.Lost += OnRunLost;
             _mainMenuState.Entered += OnMainMenuEntered;
 
-            _coinsFlow.RewardGranted += OnRewardGranted;
+            _coinsFlow.RewardGranted += OnCriticalSaveRequested;
             _multiplierFlow.BonusGranted += OnVictoryBonusGranted;
+
+            _milestones.RewardClaimed += OnCriticalSaveRequested;
+            _skins.Purchased += OnCriticalSaveRequested;
+            _skins.SelectionChanged += OnSaveRequested;
         }
 
         private void Unsubscribe()
@@ -112,8 +126,40 @@ namespace WestRicochet.Root
             _runState.Lost -= OnRunLost;
             _mainMenuState.Entered -= OnMainMenuEntered;
 
-            _coinsFlow.RewardGranted -= OnRewardGranted;
+            _coinsFlow.RewardGranted -= OnCriticalSaveRequested;
             _multiplierFlow.BonusGranted -= OnVictoryBonusGranted;
+
+            _milestones.RewardClaimed -= OnCriticalSaveRequested;
+            _skins.Purchased -= OnCriticalSaveRequested;
+            _skins.SelectionChanged -= OnSaveRequested;
+        }
+
+        private void SaveAndScheduleFlush()
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            PlayerSaveData data = CreateSaveData();
+
+            _saveService.Save(data);
+            _saveService.ScheduleFlush();
+        }
+
+        private PlayerSaveData CreateSaveData()
+        {
+            PlayerSaveData data = _playerProgress.CreateSaveData(_wallet.Balance);
+
+            data.SoundEnabled = _settingsService.SoundEnabled;
+            data.MusicEnabled = _settingsService.MusicEnabled;
+            data.SoundVolume = _settingsService.SoundVolume;
+            data.MusicVolume = _settingsService.MusicVolume;
+
+            _milestones.WriteTo(data);
+            _skins.WriteTo(data);
+
+            return data;
         }
 
         private void OnProgressChanged(int _)
@@ -165,14 +211,19 @@ namespace WestRicochet.Root
             SaveAndFlush();
         }
 
-        private void OnRewardGranted()
+        private void OnVictoryBonusGranted(int _)
         {
             SaveAndFlush();
         }
 
-        private void OnVictoryBonusGranted(int _)
+        private void OnCriticalSaveRequested()
         {
             SaveAndFlush();
+        }
+
+        private void OnSaveRequested()
+        {
+            SaveAndScheduleFlush();
         }
     }
 }

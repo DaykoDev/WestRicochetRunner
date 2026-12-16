@@ -198,24 +198,11 @@ namespace WestRicochet.UI
                     diameter * _settings.LabelWidthRatio,
                     _settings.RewardFontSize * _settings.LabelHeightRatio);
 
-                float normalizedAngle = Mathf.Repeat(angleDegrees, FullCircleDegrees);
-
-                float textRotation = normalizedAngle;
-
-                bool isUpsideDown =
-                    normalizedAngle > TopDirectionDegrees &&
-                    normalizedAngle < FullCircleDegrees - TopDirectionDegrees;
-
-                if (isUpsideDown)
-                {
-                    textRotation += FullCircleDegrees * Half;
-                }
-
                 labelContainer.localRotation =
                     Quaternion.Euler(
                         0f,
                         0f,
-                        textRotation);
+                        angleDegrees);
 
                 TMP_Text label = CreateText(
                     "Value",
@@ -230,7 +217,7 @@ namespace WestRicochet.UI
                 labelRect.anchoredPosition = Vector2.zero;
                 labelRect.localRotation = Quaternion.identity;
 
-                label.alignment = isUpsideDown ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
+                label.alignment = TextAlignmentOptions.MidlineRight;
                 label.enableWordWrapping = false;
             }
         }

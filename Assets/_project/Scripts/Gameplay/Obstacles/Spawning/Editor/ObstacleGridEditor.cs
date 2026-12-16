@@ -18,11 +18,10 @@ public sealed class ObstacleGridEditor : Editor
     private const int PaletteColumns = 2;
     private const int MaximumNameLength = 8;
 
-    private static readonly Color FixedCellColor =
-        new(0.55f, 0.8f, 1f);
+    private static readonly Color FixedCellColor = new(0.55f, 0.8f, 1f);
 
-    private static readonly Color RandomCellColor =
-        new(1f, 0.85f, 0.35f);
+    private static readonly Color RandomCellColor = new(1f, 0.85f, 0.35f);
+    private static readonly Color MovingCellColor = new(1f, 0.6f, 0.2f);
 
     private readonly List<ObstacleEntry> _paletteEntries = new();
 
@@ -252,12 +251,9 @@ public sealed class ObstacleGridEditor : Editor
         EditorGUILayout.EndScrollView();
     }
 
-    private void DrawPaintedCell(
-        ObstacleGrid grid,
-        Vector2Int cell)
+    private void DrawPaintedCell(ObstacleGrid grid, Vector2Int cell)
     {
-        ObstacleGridFixedPlacement placement =
-            grid.GetFixedPlacementAt(cell);
+        ObstacleGridFixedPlacement placement = grid.GetFixedPlacementAt(cell);
 
         Color previousColor = GUI.backgroundColor;
 
@@ -268,7 +264,9 @@ public sealed class ObstacleGridEditor : Editor
 
         if (placement != null)
         {
-            GUI.backgroundColor = FixedCellColor;
+            GUI.backgroundColor = placement.TravelCells == Vector2Int.zero
+                ? FixedCellColor
+                : MovingCellColor;
         }
         else if (grid.IsRandomCell(cell))
         {
@@ -297,12 +295,17 @@ public sealed class ObstacleGridEditor : Editor
         {
             Obstacle prefab = placement.Prefab;
 
+            Vector2Int reserved = placement.ReservedSize;
+
+            string corridor = reserved == prefab.GridSize
+                ? string.Empty
+                : $"\nCorridor: {reserved.x} × {reserved.y}";
+
             return new GUIContent(
                 GetShortName(prefab.name),
-                $"{prefab.name}\n" +
-                $"Anchor: {placement.Anchor}\n" +
-                $"Size: {prefab.GridSize.x} × " +
-                $"{prefab.GridSize.y}");
+                $"{prefab.name}\nAnchor: {placement.Anchor}\n" +
+                $"Size: {prefab.GridSize.x} × {prefab.GridSize.y}" +
+                corridor);
         }
 
         return isRandom

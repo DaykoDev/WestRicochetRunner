@@ -11,8 +11,7 @@ namespace WestRicochet.Infrastructure.Persistence
 
         private bool _isSubscribed;
         private bool _isDisposed;
-
-        
+        private string _latestJson;
 
         public void Load(Action<PlayerSaveData> onCompleted)
         {
@@ -38,42 +37,32 @@ namespace WestRicochet.Infrastructure.Persistence
                 return;
             }
 
-            if (YG2.isSDKEnabled == false)
-            {
-                Debug.LogWarning(
-                    "YandexCloudProgressStorage: SDK is not enabled, " +
-                    "cloud save skipped.");
-
-                return;
-            }
-
-            if (YG2.saves == null)
-            {
-                Debug.LogError(
-                    "YandexCloudProgressStorage: YG2.saves is not " +
-                    "available.");
-
-                return;
-            }
-
             try
             {
-                YG2.saves.ProgressJson = JsonUtility.ToJson(data);
+                _latestJson = JsonUtility.ToJson(data);
             }
             catch (Exception exception)
             {
                 Debug.LogError(
-                    $"YandexCloudProgressStorage: failed to serialize " +
+                    "YandexCloudProgressStorage: failed to serialize " +
                     $"save data. {exception.Message}");
+
+                return;
             }
+
+            ApplyLatestJson();
         }
 
         public void Flush()
         {
-            if (_isDisposed || YG2.isSDKEnabled == false)
+            if (_isDisposed ||
+                YG2.isSDKEnabled == false ||
+                YG2.saves == null)
             {
                 return;
             }
+
+            ApplyLatestJson();
 
             YG2.SaveProgress();
         }
@@ -89,6 +78,19 @@ namespace WestRicochet.Infrastructure.Persistence
 
             UnsubscribeFromSdkData();
             _pendingLoads.Clear();
+
+            _latestJson = null;
+        }
+        private void ApplyLatestJson()
+        {
+            if (_latestJson == null ||
+                YG2.isSDKEnabled == false ||
+                YG2.saves == null)
+            {
+                return;
+            }
+
+            YG2.saves.ProgressJson = _latestJson;
         }
 
         private PlayerSaveData ReadSave()
@@ -97,21 +99,20 @@ namespace WestRicochet.Infrastructure.Persistence
             {
                 string json = YG2.saves?.ProgressJson;
 
-                if (string.IsNullOrEmpty(json))
+                if (string.IsNullOrWhiteSpace(json))
                 {
-                    return new PlayerSaveData();
+                    return null;
                 }
 
-                return JsonUtility.FromJson<PlayerSaveData>(json)
-                       ?? new PlayerSaveData();
+                return JsonUtility.FromJson<PlayerSaveData>(json);
             }
             catch (Exception exception)
             {
                 Debug.LogError(
-                    $"YandexCloudProgressStorage: failed to deserialize " +
+                    "YandexCloudProgressStorage: failed to deserialize " +
                     $"save data. {exception.Message}");
 
-                return new PlayerSaveData();
+                return null;
             }
         }
 
