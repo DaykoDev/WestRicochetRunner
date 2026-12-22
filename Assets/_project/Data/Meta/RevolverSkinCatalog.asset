@@ -13,15 +13,28 @@ MonoBehaviour:
   m_Name: RevolverSkinCatalog
   m_EditorClassIdentifier: 
   _skins:
-  - _id: sheriff
-    _localizationKey: Skins.Sheriff
+  - _id: revolver
+    _localizationKey: Skins.Revolver
     _price: 0
-    _icon: {fileID: 21300000, guid: 413710b631bd5493ebbf1a29b2d82eb3, type: 3}
-    _materials:
-    - {fileID: 2100000, guid: f9d53836bdbb80646aeb433fc2d9e4a5, type: 2}
-  - _id: brass
-    _localizationKey: Skins.Brass
-    _price: 100
-    _icon: {fileID: 21300000, guid: 3c6f5b7a54bd84489ba7d655c5b7b812, type: 3}
-    _materials:
-    - {fileID: 2100000, guid: 1665eb960d6edb54e83b3bfd23e34c90, type: 2}
+    _icon: {fileID: 21300000, guid: 3f91231c736bced4baa37b43e082c890, type: 3}
+  - _id: revolver_desert
+    _localizationKey: Skins.DesertRevolver
+    _price: 300
+    _icon: {fileID: 21300000, guid: 9a0a9be8253dc8c428bc9c9e96dec6c0, type: 3}
+  - _id: pistol
+    _localizationKey: Skins.Pistol
+    _price: 600
+    _icon: {fileID: 21300000, guid: 3d4820a5f8a716f4ba2fa78f77d49f1a, type: 3}
+  - _id: pistol_gold
+    _localizationKey: Skins.GoldenPistol
+    _price: 1000
+    _icon: {fileID: 21300000, guid: 63eabd1578def694db4290c86cfc666e, type: 3}
+  - _id: deagle
+    _localizationKey: Skins.Deagle
+    _price: 1500
+    _icon: {fileID: 21300000, guid: 45e9f03fc6ac4014fa1b9fd90ac4ed1c, type: 3}
+  - _id: deagle_gold
+    _localizationKey: Skins.GoldenDeagle
+    _price: 2500
+    _icon: {fileID: 21300000, guid: 7196cc643e5111f4a91915f631b591ed, type: 3}
+  _defaultSkinId: revolver

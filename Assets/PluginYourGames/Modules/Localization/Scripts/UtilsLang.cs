@@ -44,9 +44,9 @@ namespace YG.Utils.Lang
         public static string IsHiddenTextTranslate(string language)
             => language switch
             {
-                "ru" => "Аноним",
-                "en" => "Anonymous",
-                "tr" => "Anonim",
+                "ru" => "скрыт",
+                "en" => "is hidden",
+                "tr" => "gizli",
                 "az" => "gizlidir",
                 "be" => "схаваны",
                 "et" => "on peidetud",

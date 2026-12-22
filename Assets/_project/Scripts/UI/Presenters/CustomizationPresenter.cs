@@ -15,8 +15,6 @@ namespace WestRicochet.UI.Presenters
         private readonly CustomizationCameraController _camera;
         private readonly MainMenuPresenter _mainMenuPresenter;
 
-        private string _previewedSkinId;
-
         public CustomizationPresenter(
             MainMenuScreen mainMenu,
             CustomizationScreen screen,
@@ -32,8 +30,6 @@ namespace WestRicochet.UI.Presenters
             _camera = camera;
             _mainMenuPresenter = mainMenuPresenter;
 
-            _previewedSkinId = _skins.SelectedSkinId;
-
             _mainMenu.CustomizationClicked += OnOpened;
             _screen.Closed += OnClosed;
 
@@ -48,7 +44,6 @@ namespace WestRicochet.UI.Presenters
                     continue;
                 }
 
-                view.PreviewRequested += OnPreviewRequested;
                 view.ActionRequested += OnActionRequested;
             }
 
@@ -72,7 +67,6 @@ namespace WestRicochet.UI.Presenters
                     continue;
                 }
 
-                view.PreviewRequested -= OnPreviewRequested;
                 view.ActionRequested -= OnActionRequested;
             }
         }
@@ -105,15 +99,12 @@ namespace WestRicochet.UI.Presenters
                     skin,
                     _skins.IsPurchased(skin.Id),
                     _skins.IsSelected(skin.Id),
-                    _previewedSkinId == skin.Id,
                     _skins.CanAfford(skin));
             }
         }
 
         private void OnOpened()
         {
-            _previewedSkinId = _skins.SelectedSkinId;
-
             _skinApplier.ApplySelected();
             Refresh();
 
@@ -125,39 +116,22 @@ namespace WestRicochet.UI.Presenters
         private void OnClosed()
         {
             _screen.Hide();
-
-            _previewedSkinId = _skins.SelectedSkinId;
             _skinApplier.ApplySelected();
 
             _camera.Restore();
             _mainMenu.Show();
 
             Refresh();
+
+            _mainMenuPresenter.RefreshWalletState();
         }
 
         private void OnMainMenuExited()
         {
             _screen.Hide();
 
-            _previewedSkinId = _skins.SelectedSkinId;
             _skinApplier.ApplySelected();
             _camera.Restore();
-        }
-
-        private void OnPreviewRequested(string skinId)
-        {
-            RevolverSkinDefinition skin =
-                _skins.GetDefinition(skinId);
-
-            if (skin == null)
-            {
-                return;
-            }
-
-            _previewedSkinId = skinId;
-            _skinApplier.ApplyPreview(skin);
-
-            Refresh();
         }
 
         private void OnActionRequested(string skinId)
@@ -174,7 +148,6 @@ namespace WestRicochet.UI.Presenters
 
         private void OnSkinsChanged()
         {
-            _previewedSkinId = _skins.SelectedSkinId;
             _skinApplier.ApplySelected();
 
             if (_screen.gameObject.activeSelf)

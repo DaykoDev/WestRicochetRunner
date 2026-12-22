@@ -40,16 +40,21 @@ namespace WestRicochet.UI.Presenters
         {
             _screen.Show();
             _screen.SetLevel(_upgradeService.CurrentLevel);
-            _screen.SetCoins(_upgradeService.Balance);
 
+            RefreshWalletState();
             RefreshCoinsReward();
-            RefreshAllUpgradeViews();
         }
 
         public void HandleStateExited()
         {
             _screen.Hide();
             Exited?.Invoke();
+        }
+
+        public void RefreshWalletState()
+        {
+            _screen.SetCoins(_upgradeService.Balance);
+            RefreshAllUpgradeViews();
         }
 
         public void Dispose()
@@ -142,8 +147,7 @@ namespace WestRicochet.UI.Presenters
                 return;
             }
 
-            _screen.SetCoins(balance);
-            RefreshAllUpgradeViews();
+            RefreshWalletState();
         }
 
         private void OnCoinsRewardAvailabilityChanged()

@@ -8,7 +8,9 @@ namespace WestRicochet.UI.Screens
 {
     public sealed class CustomizationScreen : MonoBehaviour
     {
+        [Header("Buttons")]
         [SerializeField] private Button _closeButton;
+        [SerializeField] private Button _outsideButton;
 
         [SerializeField]
         private RevolverSkinEntryView[] _skinViews;
@@ -20,11 +22,13 @@ namespace WestRicochet.UI.Screens
         private void OnEnable()
         {
             _closeButton.onClick.AddListener(OnCloseClicked);
+            _outsideButton.onClick.AddListener(OnCloseClicked);
         }
 
         private void OnDisable()
         {
             _closeButton.onClick.RemoveListener(OnCloseClicked);
+            _outsideButton.onClick.RemoveListener(OnCloseClicked);
         }
 
         public void Show()

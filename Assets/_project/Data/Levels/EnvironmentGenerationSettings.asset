@@ -161,7 +161,7 @@ MonoBehaviour:
         m_Extent: {x: 0.31331924, y: 0.49596614, z: 0.66354764}
       _hasLocalBounds: 1
     _layout:
-      _sideGroundWidth: 20
+      _sideGroundWidth: 30
       _blockLength: 12
       _minPropsPerBlock: 2
       _maxPropsPerBlock: 5
@@ -331,7 +331,7 @@ MonoBehaviour:
         m_Extent: {x: 1.4149774, y: 5.73, z: 1.4341002}
       _hasLocalBounds: 1
     _layout:
-      _sideGroundWidth: 20
+      _sideGroundWidth: 30
       _blockLength: 24
       _minPropsPerBlock: 3
       _maxPropsPerBlock: 6
@@ -354,7 +354,7 @@ MonoBehaviour:
       _color: {r: 0, g: 0, b: 0, a: 0}
       _intensity: 0
   - _name: Canyon
-    _minLevel: 22
+    _minLevel: 21
     _props:
     - _prefab: {fileID: 1264081760081024, guid: e4fc0b00e93a7c7499377d664517a6df, type: 3}
       _minLevel: 1

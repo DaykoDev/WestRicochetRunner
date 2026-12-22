@@ -13,26 +13,20 @@ namespace WestRicochet.UI.Components
         [SerializeField] private LocalizedText _title;
         [SerializeField] private Image _icon;
 
-        [SerializeField] private Button _previewButton;
-        [SerializeField] private GameObject _previewedMarker;
-
         [SerializeField] private Button _actionButton;
         [SerializeField] private LocalizedText _actionText;
 
-        public event Action<string> PreviewRequested;
         public event Action<string> ActionRequested;
 
         public string SkinId => _skinId;
 
         private void OnEnable()
         {
-            _previewButton.onClick.AddListener(OnPreviewClicked);
             _actionButton.onClick.AddListener(OnActionClicked);
         }
 
         private void OnDisable()
         {
-            _previewButton.onClick.RemoveListener(OnPreviewClicked);
             _actionButton.onClick.RemoveListener(OnActionClicked);
         }
 
@@ -40,7 +34,6 @@ namespace WestRicochet.UI.Components
             RevolverSkinDefinition skin,
             bool isPurchased,
             bool isSelected,
-            bool isPreviewed,
             bool canAfford)
         {
             _title.SetKey(skin.LocalizationKey);
@@ -49,11 +42,6 @@ namespace WestRicochet.UI.Components
             {
                 _icon.sprite = skin.Icon;
                 _icon.enabled = skin.Icon != null;
-            }
-
-            if (_previewedMarker != null)
-            {
-                _previewedMarker.SetActive(isPreviewed);
             }
 
             if (isSelected)
@@ -75,11 +63,6 @@ namespace WestRicochet.UI.Components
                 skin.Price);
 
             _actionButton.interactable = canAfford;
-        }
-
-        private void OnPreviewClicked()
-        {
-            PreviewRequested?.Invoke(_skinId);
         }
 
         private void OnActionClicked()

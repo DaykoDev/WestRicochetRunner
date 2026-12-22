@@ -6,15 +6,33 @@ namespace WestRicochet.Gameplay.Player.Visuals
 {
     public sealed class RevolverSkinApplier : MonoBehaviour
     {
-        [SerializeField] private Renderer[] _revolverRenderers;
+        [Serializable]
+        private sealed class SkinVariant
+        {
+            [SerializeField] private string _skinId;
+
+            [SerializeField] private GameObject _leftModel;
+            [SerializeField] private GameObject _rightModel;
+
+            public string SkinId => _skinId;
+
+            public void SetActive(bool isActive)
+            {
+                if (_leftModel != null && _leftModel.activeSelf != isActive)
+                {
+                    _leftModel.SetActive(isActive);
+                }
+
+                if (_rightModel != null && _rightModel.activeSelf != isActive)
+                {
+                    _rightModel.SetActive(isActive);
+                }
+            }
+        }
+
+        [SerializeField] private SkinVariant[] _variants;
 
         private RevolverSkinService _skinService;
-        private int[] _expectedMaterialCounts;
-
-        private void Awake()
-        {
-            CacheMaterialCounts();
-        }
 
         public void Bind(RevolverSkinService skinService)
         {
@@ -27,70 +45,60 @@ namespace WestRicochet.Gameplay.Player.Visuals
 
         public void ApplySelected()
         {
-            ApplyPreview(
-                _skinService?.GetSelectedSkin());
+            ApplySkin(_skinService?.GetSelectedSkin());
         }
 
-        public void ApplyPreview(RevolverSkinDefinition skin)
+        public void ApplySkin(RevolverSkinDefinition skin)
         {
-            if (skin == null ||
-                skin.Materials == null ||
-                skin.Materials.Length == 0)
+            if (skin == null)
             {
                 return;
             }
 
-            if (_expectedMaterialCounts == null)
+            SkinVariant selectedVariant =
+                FindVariant(skin.Id);
+
+            if (selectedVariant == null)
             {
-                CacheMaterialCounts();
+                Debug.LogError(
+                    $"RevolverSkinApplier: model variant for " +
+                    $"skin '{skin.Id}' is not assigned.",
+                    this);
+
+                return;
             }
 
-            for (int i = 0; i < _revolverRenderers.Length; i++)
+            foreach (SkinVariant variant in _variants)
             {
-                Renderer target = _revolverRenderers[i];
-
-                if (target == null)
+                if (variant == null)
                 {
                     continue;
                 }
 
-                int expectedCount =
-                    _expectedMaterialCounts[i];
-
-                if (expectedCount != skin.Materials.Length)
-                {
-                    Debug.LogError(
-                        $"RevolverSkinApplier: skin '{skin.Id}' has " +
-                        $"{skin.Materials.Length} materials, but " +
-                        $"'{target.name}' requires {expectedCount}.",
-                        this);
-
-                    continue;
-                }
-
-                target.sharedMaterials = skin.Materials;
+                variant.SetActive(
+                    ReferenceEquals(
+                        variant,
+                        selectedVariant));
             }
         }
 
-        private void CacheMaterialCounts()
+        private SkinVariant FindVariant(string skinId)
         {
-            if (_revolverRenderers == null)
+            if (_variants == null)
             {
-                _revolverRenderers = Array.Empty<Renderer>();
+                return null;
             }
 
-            _expectedMaterialCounts =
-                new int[_revolverRenderers.Length];
-
-            for (int i = 0; i < _revolverRenderers.Length; i++)
+            foreach (SkinVariant variant in _variants)
             {
-                Renderer target = _revolverRenderers[i];
-
-                _expectedMaterialCounts[i] =
-                    target != null
-                        ? target.sharedMaterials.Length
-                        : 0;
+                if (variant != null &&
+                    variant.SkinId == skinId)
+                {
+                    return variant;
+                }
             }
+
+            return null;
         }
 
         private void OnDestroy()
