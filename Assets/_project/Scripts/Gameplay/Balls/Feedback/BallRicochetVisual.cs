@@ -36,6 +36,8 @@ namespace WestRicochet.Gameplay.Balls.Feedback
         private bool _hasColorProperty;
         private bool _hasLuminosityProperty;
 
+        private Vector3 _initialVisualScale;
+
         private void Awake()
         {
             if (_visualRenderer == null)
@@ -50,6 +52,8 @@ namespace WestRicochet.Gameplay.Balls.Feedback
                 enabled = false;
                 return;
             }
+
+            _initialVisualScale = _visualRenderer.transform.localScale;
 
             _propertyBlock = new MaterialPropertyBlock();
             _colorPropertyId = Shader.PropertyToID(_colorPropertyName);
@@ -99,6 +103,20 @@ namespace WestRicochet.Gameplay.Balls.Feedback
             }
 
             ApplyVisual();
+        }
+
+        public void SetRadiusMultiplier(float radiusMultiplier)
+        {
+            if (_visualRenderer == null)
+            {
+                return;
+            }
+
+            float multiplier = radiusMultiplier > 0f
+                ? radiusMultiplier
+                : 1f;
+
+            _visualRenderer.transform.localScale = _initialVisualScale * multiplier;
         }
 
         public void PlayRicochet()

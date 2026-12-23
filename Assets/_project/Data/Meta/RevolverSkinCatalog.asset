@@ -17,24 +17,42 @@ MonoBehaviour:
     _localizationKey: Skins.Revolver
     _price: 0
     _icon: {fileID: 21300000, guid: 3f91231c736bced4baa37b43e082c890, type: 3}
+    _shotClips:
+    - {fileID: 8300000, guid: f728017cb80aff54e8efd6aaf6295db9, type: 3}
+    _shotVolumeMultiplier: 0.6
   - _id: revolver_desert
     _localizationKey: Skins.DesertRevolver
-    _price: 300
+    _price: 800
     _icon: {fileID: 21300000, guid: 9a0a9be8253dc8c428bc9c9e96dec6c0, type: 3}
+    _shotClips:
+    - {fileID: 8300000, guid: f728017cb80aff54e8efd6aaf6295db9, type: 3}
+    _shotVolumeMultiplier: 0.6
   - _id: pistol
     _localizationKey: Skins.Pistol
-    _price: 600
+    _price: 2000
     _icon: {fileID: 21300000, guid: 3d4820a5f8a716f4ba2fa78f77d49f1a, type: 3}
+    _shotClips:
+    - {fileID: 8300000, guid: bdf75a985a7f3ff4eab1585c2bd49474, type: 3}
+    _shotVolumeMultiplier: 1
   - _id: pistol_gold
     _localizationKey: Skins.GoldenPistol
-    _price: 1000
+    _price: 6000
     _icon: {fileID: 21300000, guid: 63eabd1578def694db4290c86cfc666e, type: 3}
+    _shotClips:
+    - {fileID: 8300000, guid: bdf75a985a7f3ff4eab1585c2bd49474, type: 3}
+    _shotVolumeMultiplier: 1
   - _id: deagle
     _localizationKey: Skins.Deagle
-    _price: 1500
+    _price: 15000
     _icon: {fileID: 21300000, guid: 45e9f03fc6ac4014fa1b9fd90ac4ed1c, type: 3}
+    _shotClips:
+    - {fileID: 8300000, guid: 7c5662f2ae97c9e4f824d0e7ba1e0059, type: 3}
+    _shotVolumeMultiplier: 0.4
   - _id: deagle_gold
     _localizationKey: Skins.GoldenDeagle
-    _price: 2500
+    _price: 30000
     _icon: {fileID: 21300000, guid: 7196cc643e5111f4a91915f631b591ed, type: 3}
+    _shotClips:
+    - {fileID: 8300000, guid: 7c5662f2ae97c9e4f824d0e7ba1e0059, type: 3}
+    _shotVolumeMultiplier: 0.4
   _defaultSkinId: revolver

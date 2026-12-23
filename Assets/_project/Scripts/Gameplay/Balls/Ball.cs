@@ -118,6 +118,8 @@ namespace WestRicochet.Gameplay.Balls
             transform.position = position;
 
             _returnFeedback.Restore();
+
+            _ricochetVisual.SetRadiusMultiplier(stats.RadiusMultiplier);
             _ricochetVisual.ResetVisual();
 
             _movement.Launch(velocity, stats);

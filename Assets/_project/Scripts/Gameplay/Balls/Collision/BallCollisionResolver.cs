@@ -9,6 +9,7 @@ namespace WestRicochet.Gameplay.Balls.Collision
     {
         private const int MaxPenetrationPasses = 3;
         private const float ContactReleaseDistanceMultiplier = 3f;
+        private const float MinRadius = 0.001f;
 
         private readonly Transform _transform;
         private readonly SphereCollider _sphereCollider;
@@ -20,6 +21,8 @@ namespace WestRicochet.Gameplay.Balls.Collision
         private readonly HashSet<Collider> _contactColliders = new();
         private readonly List<Collider> _finishedContacts = new();
 
+        private float _radius;
+
         public BallCollisionResolver(
             Transform ballTransform,
             SphereCollider sphereCollider,
@@ -29,11 +32,18 @@ namespace WestRicochet.Gameplay.Balls.Collision
             _sphereCollider = sphereCollider;
             _settings = settings;
 
-            _sphereCollider.radius = _settings.Radius;
             _sphereCollider.isTrigger = true;
 
             _hits = new RaycastHit[_settings.CastBufferSize];
             _overlapHits = new Collider[_settings.CastBufferSize];
+
+            SetRadius(_settings.Radius);
+        }
+
+        public void SetRadius(float radius)
+        {
+            _radius = Mathf.Max(MinRadius, radius);
+            _sphereCollider.radius = _radius;
         }
 
         public void Reset()
@@ -52,7 +62,7 @@ namespace WestRicochet.Gameplay.Balls.Collision
         {
             return BallCollisionQuery.TrySphereCast(
                 _transform.position,
-                _settings.Radius,
+                _radius,
                 direction,
                 distance,
                 _hits,
@@ -85,7 +95,7 @@ namespace WestRicochet.Gameplay.Balls.Collision
             {
                 int hitCount = Physics.OverlapSphereNonAlloc(
                     _transform.position,
-                    _settings.Radius,
+                    _radius,
                     _overlapHits,
                     _settings.CollisionMask,
                     QueryTriggerInteraction.Ignore);
@@ -160,7 +170,7 @@ namespace WestRicochet.Gameplay.Balls.Collision
                 return true;
             }
 
-            float releaseDistance = _settings.Radius + _settings.CollisionOffset * ContactReleaseDistanceMultiplier;
+            float releaseDistance = _radius + _settings.CollisionOffset * ContactReleaseDistanceMultiplier;
 
             Vector3 closestPoint = contact.ClosestPoint(_transform.position);
 

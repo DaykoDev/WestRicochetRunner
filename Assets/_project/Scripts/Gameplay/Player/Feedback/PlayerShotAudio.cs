@@ -1,5 +1,6 @@
 using UnityEngine;
 using WestRicochet.Gameplay.Balls.Shooting;
+using WestRicochet.Meta.Customization;
 
 namespace WestRicochet.Gameplay.Player.Feedback
 {
@@ -8,13 +9,20 @@ namespace WestRicochet.Gameplay.Player.Feedback
     {
         [Header("References")]
         [SerializeField] private BallLauncher _ballLauncher;
-        [SerializeField] private AudioClip[] _shotClips;
+
+        [Header("Fallback")]
+        [SerializeField] private AudioClip[] _fallbackShotClips;
 
         [Header("Sound")]
         [SerializeField, Range(0f, 1f)] private float _volume = 0.7f;
-        [SerializeField] private Vector2 _pitchRange = new(0.95f, 1.05f);
+
+        [SerializeField]
+        private Vector2 _pitchRange = new(0.95f, 1.05f);
 
         private AudioSource _audioSource;
+        private RevolverSkinService _skinService;
+        private AudioClip[] _activeShotClips;
+        private float _activeVolumeMultiplier = 1f;
 
         private void Awake()
         {
@@ -24,6 +32,22 @@ namespace WestRicochet.Gameplay.Player.Feedback
             _audioSource.loop = false;
             _audioSource.spatialBlend = 0f;
             _audioSource.dopplerLevel = 0f;
+
+            _activeShotClips = _fallbackShotClips;
+        }
+
+        public void Bind(RevolverSkinService skinService)
+        {
+            Unbind();
+
+            _skinService = skinService;
+
+            if (_skinService != null)
+            {
+                _skinService.Changed += ApplySelectedSkin;
+            }
+
+            ApplySelectedSkin();
         }
 
         private void OnEnable()
@@ -42,23 +66,59 @@ namespace WestRicochet.Gameplay.Player.Feedback
             }
         }
 
+        private void ApplySelectedSkin()
+        {
+            RevolverSkinDefinition skin = _skinService?.GetSelectedSkin();
+
+            if (skin != null &&
+                skin.ShotClips != null &&
+                skin.ShotClips.Length > 0)
+            {
+                _activeShotClips = skin.ShotClips;
+                _activeVolumeMultiplier = skin.ShotVolumeMultiplier;
+
+                return;
+            }
+
+            _activeShotClips = _fallbackShotClips;
+            _activeVolumeMultiplier = 1f;
+        }
+
         private void OnFired(int revolverIndex)
         {
-            if (_shotClips == null || _shotClips.Length == 0)
+            if (_activeShotClips == null || _activeShotClips.Length == 0)
             {
                 return;
             }
 
-            AudioClip clip = _shotClips[Random.Range(0, _shotClips.Length)];
+            AudioClip clip = _activeShotClips[Random.Range(0, _activeShotClips.Length)];
 
             if (clip == null)
             {
                 return;
             }
 
-            _audioSource.pitch = Random.Range(_pitchRange.x, _pitchRange.y);
+            _audioSource.pitch = Random.Range(
+                _pitchRange.x,
+                _pitchRange.y);
 
-            _audioSource.PlayOneShot(clip, _volume);
+            float volume = Mathf.Clamp01(_volume * _activeVolumeMultiplier);
+
+            _audioSource.PlayOneShot(clip, volume);
+        }
+
+        private void OnDestroy()
+        {
+            Unbind();
+        }
+
+        private void Unbind()
+        {
+            if (_skinService != null)
+            {
+                _skinService.Changed -= ApplySelectedSkin;
+                _skinService = null;
+            }
         }
     }
 }

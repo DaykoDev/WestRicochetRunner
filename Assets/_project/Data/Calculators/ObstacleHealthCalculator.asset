@@ -16,5 +16,5 @@ MonoBehaviour:
   _bonusCoefficient: 0.75
   _challengeCoefficient: 0.75
   _growthChangeLevel: 25
-  _earlyGrowth: 0.03
-  _lateGrowth: 0.06
+  _earlyGrowth: 0.06
+  _lateGrowth: 0.1

@@ -50,6 +50,8 @@ namespace WestRicochet.Root
                 Wallet);
 
             sceneReferences.RevolverSkinApplier.Bind(Skins);
+            sceneReferences.MilestoneClaimFeedback.Bind(Milestones);
+            sceneReferences.PlayerShotAudio.Bind(Skins);
         }
 
         public PlayerProgress Progress { get; }

@@ -14,27 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _definitions:
   - _type: 0
-    _baseCost: 150
+    _baseCost: 300
     _maxLevel: 10
     _bonusPerLevel: 1
-    _costGrowthMultiplier: 1
+    _costGrowthMultiplier: 1.05
     _unlockLevel: 2
   - _type: 1
-    _baseCost: 400
+    _baseCost: 1000
     _maxLevel: 0
     _bonusPerLevel: 1
-    _costGrowthMultiplier: 1.1
+    _costGrowthMultiplier: 1
     _unlockLevel: 12
   - _type: 2
-    _baseCost: 300
-    _maxLevel: 20
-    _bonusPerLevel: 0.1
-    _costGrowthMultiplier: 1
+    _baseCost: 400
+    _maxLevel: 8
+    _bonusPerLevel: 0.05
+    _costGrowthMultiplier: 1.07
     _unlockLevel: 10
   - _type: 3
-    _baseCost: 300
+    _baseCost: 400
     _maxLevel: 3
     _bonusPerLevel: 1
-    _costGrowthMultiplier: 1
+    _costGrowthMultiplier: 1.07
     _unlockLevel: 6
-  _costGrowth: 1.25
+  _costGrowth: 1.35

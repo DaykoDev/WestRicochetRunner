@@ -9,7 +9,9 @@ namespace WestRicochet.UI
     public sealed class FinalRewardResultView : MonoBehaviour
     {
         [Header("Result")]
+        [SerializeField] private RectTransform _resultRoot;
         [SerializeField] private TMP_Text _resultText;
+        [SerializeField] private Image _coinIcon;
 
         [Header("Actions")]
         [SerializeField] private GameObject _actionsRoot;
@@ -27,7 +29,9 @@ namespace WestRicochet.UI
         public event Action RetryRequested;
 
         public bool IsConfigured =>
+            _resultRoot != null &&
             _resultText != null &&
+            _coinIcon != null &&
             _continueButton != null &&
             _retryButton != null;
 
@@ -64,6 +68,10 @@ namespace WestRicochet.UI
             StopAnimations();
 
             _resultText.text = string.Empty;
+
+            _coinIcon.enabled = false;
+            _resultRoot.gameObject.SetActive(false);
+
             HideActions();
         }
 
@@ -73,9 +81,12 @@ namespace WestRicochet.UI
 
             _resultTween?.Kill();
 
-            _resultText.rectTransform.localScale = Vector3.one * _initialScale;
+            _resultRoot.gameObject.SetActive(true);
+            _coinIcon.enabled = true;
 
-            _resultTween = _resultText.rectTransform
+            _resultRoot.localScale = Vector3.one * _initialScale;
+
+            _resultTween = _resultRoot
                 .DOScale(Vector3.one, _showDuration)
                 .SetEase(_showEase)
                 .SetUpdate(true);

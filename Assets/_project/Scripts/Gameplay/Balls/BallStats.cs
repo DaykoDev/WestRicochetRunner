@@ -13,5 +13,12 @@ namespace WestRicochet.Gameplay.Balls
         [HideInInspector] public BallBehavior Behavior;
         [HideInInspector, Min(0f)] public float ExplosionRadius;
         [HideInInspector, Min(0)] public int ExplosionDamage;
+        [HideInInspector, Min(0)] public int PiercingCount;
+
+        [Header("Runtime Modifiers")]
+        [HideInInspector, Min(0.01f)] public float RadiusMultiplier;
+        [HideInInspector, Min(0)] public int RicochetComboLevel;
+        [HideInInspector, Min(1)] public int RicochetComboDamagePerLevel;
+        [HideInInspector, Min(1)] public int MaxRicochetComboSteps;
     }
 }

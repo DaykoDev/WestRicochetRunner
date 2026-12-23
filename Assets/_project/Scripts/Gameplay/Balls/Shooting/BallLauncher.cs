@@ -27,6 +27,16 @@ namespace WestRicochet.Gameplay.Balls.Shooting
         [Header("Fan Fire")]
         [SerializeField, Range(0f, 89f)] private float _fanFireAngle = 15f;
 
+        [Header("Heavy Ball")]
+        [SerializeField, Min(1f)] private float _heavyBallDamageMultiplierPerLevel = 2f;
+        [SerializeField, Range(0.01f, 1f)] private float _heavyBallSpeedMultiplierPerLevel = 0.5f;
+        [SerializeField, Min(0f)] private float _heavyBallRadiusPerLevel = 2;
+        [SerializeField, Min(1f)] private float _maxHeavyBallRadiusMultiplier = 5f;
+
+        [Header("Ricochet Combo")]
+        [SerializeField, Min(1)] private int _ricochetComboDamagePerLevel = 1;
+        [SerializeField, Min(1)] private int _maxRicochetComboSteps = 5;
+
         private readonly List<Ball> _volleyBalls = new();
 
         private RunModifiers _runModifiers;
@@ -46,16 +56,43 @@ namespace WestRicochet.Gameplay.Balls.Shooting
                 stats.Behavior = BallBehavior.Normal;
                 stats.ExplosionRadius = 0f;
                 stats.ExplosionDamage = 0;
+                stats.PiercingCount = 0;
+
+                stats.RadiusMultiplier = 1f;
+                stats.RicochetComboLevel = 0;
+                stats.RicochetComboDamagePerLevel = _ricochetComboDamagePerLevel;
+                stats.MaxRicochetComboSteps = _maxRicochetComboSteps;
 
                 if (_runModifiers == null)
                 {
                     return stats;
                 }
 
-                stats.Damage += _runModifiers.BallDamageBonus;
-                stats.Speed *= _runModifiers.BallSpeedMultiplier;
+                int heavyBallLevel = _runModifiers.HeavyBallLevel;
+
+                int regularDamage = stats.Damage + _runModifiers.BallDamageBonus;
+
+                double heavyDamage = regularDamage * Math.Pow(_heavyBallDamageMultiplierPerLevel, heavyBallLevel);
+
+                stats.Damage = heavyDamage >= int.MaxValue
+                    ? int.MaxValue
+                    : (int)Math.Round(
+                        heavyDamage,
+                        MidpointRounding.AwayFromZero);
+
+                float heavySpeedMultiplier = Mathf.Pow(_heavyBallSpeedMultiplierPerLevel, heavyBallLevel);
+
+                stats.Speed *= _runModifiers.BallSpeedMultiplier * heavySpeedMultiplier;
+
                 stats.MaxBounces += _runModifiers.BounceCountBonus;
                 stats.Behavior = _runModifiers.ActiveBallBehavior;
+                stats.PiercingCount = _runModifiers.PiercingLevel;
+
+                stats.RadiusMultiplier = Mathf.Min(
+                    _maxHeavyBallRadiusMultiplier,
+                    1f + heavyBallLevel * _heavyBallRadiusPerLevel);
+
+                stats.RicochetComboLevel = _runModifiers.RicochetComboLevel;
 
                 bool isExplosive = (stats.Behavior & BallBehavior.Explosive) != 0;
 

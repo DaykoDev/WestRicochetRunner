@@ -126,9 +126,9 @@ MonoBehaviour:
     _en: Explosive Bullets
     _tr: "Patlay\u0131c\u0131 Mermiler"
   - _key: Gate.PiercingBalls
-    _ru: "\u041F\u0440\u043E\u043D\u0437\u0430\u044E\u0449\u0438\u0435 \u043F\u0443\u043B\u0438"
-    _en: Piercing Bullets
-    _tr: Delici Mermiler
+    _ru: "\u041F\u0440\u043E\u0431\u0438\u0442\u0438\u0435 +1"
+    _en: Piercing +1
+    _tr: Delme +1
   - _key: Gate.FanFire
     _ru: "\u0421\u0442\u0440\u0435\u043B\u044C\u0431\u0430 \u0432\u0435\u0435\u0440\u043E\u043C"
     _en: Fan Fire
@@ -209,3 +209,12 @@ MonoBehaviour:
     _ru: "\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u0434\u0438\u0433\u043B"
     _en: Golden Deagle
     _tr: "Alt\u0131n Deagle"
+  - _key: Gate.HeavyBalls
+    _ru: "\u0422\u044F\u0436\u0435\u043B\u0430\u044F \u043F\u0443\u043B\u044F"
+    _en: Heavy Bullet
+    _tr: "A\u011F\u0131r Mermi"
+  - _key: Gate.RicochetCombo
+    _ru: "\u0411\u043E\u043B\u044C\u0448\u0435 \u0443\u0440\u043E\u043D\u0430 \u043E\u0442
+      \u0440\u0438\u043A\u043E\u0448\u0435\u0442\u043E\u0432"
+    _en: Increased Ricochet Damage
+    _tr: "Sekme Hasar\u0131 Art\u0131\u015F\u0131"

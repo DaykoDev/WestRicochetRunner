@@ -8,7 +8,9 @@ namespace WestRicochet.Gameplay.Upgrades
         BounceCount,
         ExplosiveBalls,
         PiercingBalls,
-        FanFire
+        FanFire,
+        HeavyBalls,
+        RicochetCombo
     }
 
     public static class UpgradeTypeExtensions
@@ -17,7 +19,9 @@ namespace WestRicochet.Gameplay.Upgrades
         {
             return type == UpgradeType.ExplosiveBalls ||
                    type == UpgradeType.PiercingBalls ||
-                   type == UpgradeType.FanFire;
+                   type == UpgradeType.FanFire ||
+                   type == UpgradeType.HeavyBalls ||
+                   type == UpgradeType.RicochetCombo;
         }
     }
 }

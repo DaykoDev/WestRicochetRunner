@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using WestRicochet.Gameplay.Balls;
 using WestRicochet.Gameplay.Balls.Collision;
 using WestRicochet.Gameplay.Balls.Movement;
+using WestRicochet.Gameplay.Obstacles.Core;
 
 namespace WestRicochet.Gameplay.Player.Shooting
 {
-    public class TrajectoryPredictor : MonoBehaviour
+    public sealed class TrajectoryPredictor : MonoBehaviour
     {
         private const int PreviewBounceCount = 1;
 
@@ -15,30 +17,45 @@ namespace WestRicochet.Gameplay.Player.Shooting
 
         [Header("Trajectory")]
         [SerializeField, Min(0.1f)] private float _maxDistance = 30f;
+        [SerializeField, Min(0)] private int _maxPreviewPiercingCount = 3;
+
+        private readonly HashSet<Collider> _ignoredColliders = new();
+        private readonly HashSet<IDamageable> _piercedTargets = new();
 
         private RaycastHit[] _raycastHits;
         private Vector3[] _trajectoryPoints;
 
         public int PointCount { get; private set; }
-        public int MaxPointCount => PreviewBounceCount + 2;
+
+        public int MaxPointCount =>
+            PreviewBounceCount +
+            _maxPreviewPiercingCount +
+            2;
 
         private void Awake()
         {
             if (_movementSettings == null)
             {
-                Debug.LogError("TrajectoryPredictor: MovementSettings is not assigned.", this);
+                Debug.LogError(
+                    "TrajectoryPredictor: MovementSettings is not assigned.",
+                    this);
 
                 enabled = false;
                 return;
             }
 
             _raycastHits = new RaycastHit[_movementSettings.CastBufferSize];
+
             _trajectoryPoints = new Vector3[MaxPointCount];
         }
 
-        public int CalculateTrajectory(Vector3 origin, Vector3 velocity, BallStats stats)
+        public int CalculateTrajectory(
+            Vector3 origin,
+            Vector3 velocity,
+            BallStats stats)
         {
             PointCount = 0;
+
             float speed = velocity.magnitude;
 
             if (enabled == false || speed < Mathf.Epsilon)
@@ -46,11 +63,25 @@ namespace WestRicochet.Gameplay.Player.Shooting
                 return PointCount;
             }
 
-            bool isPiercing = (stats.Behavior & BallBehavior.Piercing) != 0;
+            _ignoredColliders.Clear();
+            _piercedTargets.Clear();
+
+            bool isPiercing =
+                (stats.Behavior & BallBehavior.Piercing) != 0 &&
+                stats.PiercingCount > 0;
 
             bool isExplosive = (stats.Behavior & BallBehavior.Explosive) != 0;
 
+            int remainingPiercingCount = Mathf.Max(0, stats.PiercingCount);
+
             int maxBounces = Mathf.Min(stats.MaxBounces, PreviewBounceCount);
+
+            float radiusMultiplier =
+                stats.RadiusMultiplier > 0f
+                    ? stats.RadiusMultiplier
+                    : 1f;
+
+            float collisionRadius = _movementSettings.Radius * radiusMultiplier;
 
             Vector3 direction = velocity / speed;
             Vector3 simulationOrigin = origin;
@@ -64,40 +95,79 @@ namespace WestRicochet.Gameplay.Player.Shooting
             {
                 bool hasHit = BallCollisionQuery.TrySphereCast(
                     simulationOrigin,
-                    _movementSettings.Radius,
+                    collisionRadius,
                     direction,
                     remainingDistance,
                     _raycastHits,
                     _movementSettings.CollisionMask,
                     out RaycastHit hit,
                     out Vector3 normal,
-                    ignoredColliders: null,
-                    ignoreDamageables: isPiercing);
+                    _ignoredColliders);
 
                 if (hasHit == false)
                 {
-                    _trajectoryPoints[PointCount++] = simulationOrigin + direction * remainingDistance;
+                    _trajectoryPoints[PointCount++] =
+                        simulationOrigin +
+                        direction * remainingDistance;
+
                     break;
                 }
 
                 float traveledDistance = Mathf.Max(0f, hit.distance);
-                Vector3 hitCenter = simulationOrigin + direction * traveledDistance;
+
+                Vector3 hitCenter =
+                    simulationOrigin +
+                    direction * traveledDistance;
 
                 _trajectoryPoints[PointCount++] = hitCenter;
-                remainingDistance = Mathf.Max(0f, remainingDistance - traveledDistance);
+
+                remainingDistance = Mathf.Max(
+                    0f,
+                    remainingDistance - traveledDistance);
+
+                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+
+                bool canPierce =
+                    isPiercing &&
+                    damageable != null &&
+                    CanPiercePreview(
+                        damageable,
+                        remainingPiercingCount);
+
+                if (canPierce)
+                {
+                    if (_piercedTargets.Add(damageable))
+                    {
+                        remainingPiercingCount = Mathf.Max(
+                            0,
+                            remainingPiercingCount - 1);
+                    }
+
+                    _ignoredColliders.Add(hit.collider);
+                    simulationOrigin = hitCenter;
+
+                    continue;
+                }
 
                 if (isExplosive || bounceCount >= maxBounces)
                 {
                     break;
                 }
 
-                direction = BallRicochet.CalculateDirection(direction, normal, _movementSettings.MinBounceAngle);
+                direction = BallRicochet.CalculateDirection(
+                    direction,
+                    normal,
+                    _movementSettings.MinBounceAngle);
 
-                float separation = BallCollisionQuery.GetSeparationDistance(_movementSettings);
+                float separation =
+                    BallCollisionQuery.GetSeparationDistance(
+                        _movementSettings);
 
                 simulationOrigin = hitCenter + normal * separation;
 
-                remainingDistance = Mathf.Max(0f, remainingDistance - separation);
+                remainingDistance = Mathf.Max(
+                    0f,
+                    remainingDistance - separation);
 
                 bounceCount++;
 
@@ -108,6 +178,11 @@ namespace WestRicochet.Gameplay.Player.Shooting
             }
 
             return PointCount;
+        }
+
+        private bool CanPiercePreview(IDamageable damageable, int remainingPiercingCount)
+        {
+            return remainingPiercingCount > 0 || _piercedTargets.Contains(damageable);
         }
 
         public void GetTrajectoryPoints(Vector3[] destinationArray)
@@ -124,7 +199,10 @@ namespace WestRicochet.Gameplay.Player.Shooting
                     nameof(destinationArray));
             }
 
-            Array.Copy(_trajectoryPoints, destinationArray, PointCount);
+            Array.Copy(
+                _trajectoryPoints,
+                destinationArray,
+                PointCount);
         }
     }
 }

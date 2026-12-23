@@ -8,6 +8,10 @@ namespace WestRicochet.Gameplay.Level.Runtime
         [Header("Effects")]
         [SerializeField] private ParticleSystem[] _fireworks;
 
+        [Header("Sound")]
+        [SerializeField] private AudioSource _audioSource;
+        [SerializeField] private AudioClip _victoryClip;
+
         [Header("Finish Line")]
         [SerializeField] private Transform _finishLineVisual;
         [SerializeField, Min(0f)] private float _linePunchDuration = 0.3f;
@@ -26,8 +30,19 @@ namespace WestRicochet.Gameplay.Level.Runtime
 
         public void Play()
         {
+            PlayVictorySound();
             PlayFireworks();
             PunchFinishLine();
+        }
+
+        private void PlayVictorySound()
+        {
+            if (_audioSource == null || _victoryClip == null)
+            {
+                return;
+            }
+
+            _audioSource.PlayOneShot(_victoryClip);
         }
 
         private void PlayFireworks()

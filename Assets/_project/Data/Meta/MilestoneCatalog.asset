@@ -17,23 +17,27 @@ MonoBehaviour:
     _firstTargetValue: 100
     _targetValueStep: 200
     _firstCoinReward: 25
-    _coinRewardStep: 15
+    _coinRewardGrowth: 1.2
+    _coinRewardRoundingStep: 5
     _localizationKey: Milestones.Ricochets
   - _type: 1
     _firstTargetValue: 50
     _targetValueStep: 50
     _firstCoinReward: 25
-    _coinRewardStep: 15
+    _coinRewardGrowth: 1.2
+    _coinRewardRoundingStep: 5
     _localizationKey: Milestones.Obstacles
   - _type: 2
     _firstTargetValue: 5
     _targetValueStep: 5
-    _firstCoinReward: 50
-    _coinRewardStep: 25
+    _firstCoinReward: 100
+    _coinRewardGrowth: 2
+    _coinRewardRoundingStep: 5
     _localizationKey: Milestones.Levels
   - _type: 3
     _firstTargetValue: 100
     _targetValueStep: 100
     _firstCoinReward: 25
-    _coinRewardStep: 15
+    _coinRewardGrowth: 1.2
+    _coinRewardRoundingStep: 5
     _localizationKey: Milestones.Coins

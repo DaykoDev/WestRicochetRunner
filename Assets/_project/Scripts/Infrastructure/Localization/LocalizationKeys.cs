@@ -11,6 +11,8 @@ namespace WestRicochet.Infrastructure.Localization
         public const string ExplosiveBallsGate = "Gate.ExplosiveBalls";
         public const string PiercingBallsGate = "Gate.PiercingBalls";
         public const string FanFireGate = "Gate.FanFire";
+        public const string HeavyBallsGate = "Gate.HeavyBalls";
+        public const string RicochetComboGate = "Gate.RicochetCombo";
 
         public const string MilestoneClaim = "Milestones.Claim";
         public const string MilestoneClaimed = "Milestones.Claimed";

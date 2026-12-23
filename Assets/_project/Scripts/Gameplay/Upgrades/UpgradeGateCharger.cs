@@ -188,6 +188,12 @@ namespace WestRicochet.Gameplay.Upgrades
                 case UpgradeType.FanFire:
                     return LocalizationKeys.FanFireGate;
 
+                case UpgradeType.HeavyBalls:
+                    return LocalizationKeys.HeavyBallsGate;
+
+                case UpgradeType.RicochetCombo:
+                    return LocalizationKeys.RicochetComboGate;
+
                 default:
                     return string.Empty;
             }

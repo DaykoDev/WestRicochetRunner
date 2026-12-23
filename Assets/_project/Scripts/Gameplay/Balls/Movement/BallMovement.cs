@@ -16,7 +16,8 @@ namespace WestRicochet.Gameplay.Balls.Movement
         private readonly BallGateInteraction _gateInteraction;
         private readonly BallExplosion _explosion;
 
-        private readonly HashSet<IDamageable> _piercingDamagedTargets = new();
+        private readonly HashSet<IDamageable> _piercedTargets = new();
+        private readonly HashSet<IDamageable> _comboHitTargets = new();
 
         private BallStats _stats;
         private Vector3 _direction;
@@ -27,6 +28,9 @@ namespace WestRicochet.Gameplay.Balls.Movement
         private float _planeY;
 
         private int _bounceCount;
+        private int _remainingPiercingCount;
+        private int _ricochetComboStep;
+
         private IDamageable _lastDamaged;
 
         public BallMovement(
@@ -59,6 +63,11 @@ namespace WestRicochet.Gameplay.Balls.Movement
             _stats = stats;
             _planeY = _transform.position.y;
 
+            if (_stats.RadiusMultiplier <= 0f)
+            {
+                _stats.RadiusMultiplier = 1f;
+            }
+
             _stats.MaxBounces = Mathf.Clamp(_stats.MaxBounces, 0, _settings.MaxSupportedBounces);
 
             _launchSpeed = velocity.magnitude;
@@ -68,6 +77,18 @@ namespace WestRicochet.Gameplay.Balls.Movement
             _bounceCount = 0;
             _lastDamaged = null;
             _pendingDistance = 0f;
+            _ricochetComboStep = 0;
+
+            bool hasPiercing = (_stats.Behavior & BallBehavior.Piercing) != 0;
+
+            _remainingPiercingCount = hasPiercing
+                ? Mathf.Max(0, _stats.PiercingCount)
+                : 0;
+
+            _piercedTargets.Clear();
+            _comboHitTargets.Clear();
+
+            _collisionResolver.SetRadius(_settings.Radius * _stats.RadiusMultiplier);
 
             _collisionResolver.Reset();
         }
@@ -100,17 +121,20 @@ namespace WestRicochet.Gameplay.Balls.Movement
             _pendingDistance = 0f;
 
             _bounceCount = 0;
+            _remainingPiercingCount = 0;
+            _ricochetComboStep = 0;
             _lastDamaged = null;
 
-            _piercingDamagedTargets.Clear();
+            _piercedTargets.Clear();
+            _comboHitTargets.Clear();
             _collisionResolver.Reset();
         }
 
         private void Move(float distance, float deltaTime)
         {
-            bool isPiercing = (_stats.Behavior & BallBehavior.Piercing) != 0;
+            bool hasPiercing = (_stats.Behavior & BallBehavior.Piercing) != 0;
 
-            _collisionResolver.PrepareStep(isPiercing);
+            _collisionResolver.PrepareStep(hasPiercing && _remainingPiercingCount > 0);
 
             float remainingDistance = distance;
             int collisionCount = 0;
@@ -131,11 +155,13 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
                 IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
 
-                bool isPiercingObstacle = isPiercing && damageable != null;
+                bool canPierce = CanPierce(damageable);
 
                 bool hasNoMovementProgress = hit.distance <= BallCollisionQuery.ContactEpsilon;
 
-                if (hasNoMovementProgress && collisionCount > 0 && isPiercingObstacle == false)
+                if (hasNoMovementProgress &&
+                    collisionCount > 0 &&
+                    canPierce == false)
                 {
                     Stop();
                     return;
@@ -143,15 +169,16 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
                 MoveToCollision(hit);
 
-                remainingDistance -= Mathf.Max(0f, hit.distance);
+                remainingDistance -= Mathf.Max(
+                    0f,
+                    hit.distance);
 
                 _collisionResolver.RegisterContact(hit.collider);
 
-                if (isPiercingObstacle)
+                if (canPierce)
                 {
-                    ApplyDamage(damageable);
+                    ApplyPiercingHit(damageable);
                     collisionCount++;
-
                     continue;
                 }
 
@@ -159,11 +186,7 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
                 if (isExplosive)
                 {
-                    _explosion.Explode(
-                        _transform.position,
-                        _stats.ExplosionRadius,
-                        _stats.ExplosionDamage);
-
+                    Explode();
                     BouncesExhausted?.Invoke();
                     return;
                 }
@@ -178,7 +201,9 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
                 float separation = _collisionResolver.Separate(normal);
 
-                remainingDistance = Mathf.Max(0f, remainingDistance - separation);
+                remainingDistance = Mathf.Max(
+                    0f,
+                    remainingDistance - separation);
 
                 if (_bounceCount > _stats.MaxBounces)
                 {
@@ -195,7 +220,44 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
             float maxPendingDistance = _effectiveSpeed * deltaTime;
 
-            _pendingDistance = Mathf.Min(remainingDistance, maxPendingDistance);
+            _pendingDistance = Mathf.Min(remainingDistance,maxPendingDistance);
+        }
+
+        private bool CanPierce(IDamageable damageable)
+        {
+            if ((_stats.Behavior & BallBehavior.Piercing) == 0 || damageable == null)
+            {
+                return false;
+            }
+
+            return _remainingPiercingCount > 0 || _piercedTargets.Contains(damageable);
+        }
+
+        private void ApplyPiercingHit(IDamageable damageable)
+        {
+            if (damageable == null || _piercedTargets.Add(damageable) == false)
+            {
+                return;
+            }
+
+            _remainingPiercingCount = Mathf.Max(
+                0,
+                _remainingPiercingCount - 1);
+
+            DealDirectDamage(damageable);
+
+            if ((_stats.Behavior & BallBehavior.Explosive) != 0)
+            {
+                Explode();
+            }
+        }
+
+        private void Explode()
+        {
+            _explosion.Explode(
+                _transform.position,
+                _stats.ExplosionRadius,
+                _stats.ExplosionDamage);
         }
 
         private void MoveWithoutCollision(float distance)
@@ -221,22 +283,70 @@ namespace WestRicochet.Gameplay.Balls.Movement
 
         private void ApplyDamage(IDamageable damageable)
         {
-            if ((_stats.Behavior & BallBehavior.Piercing) != 0)
+            if (damageable == null)
             {
-                if (damageable != null && _piercingDamagedTargets.Add(damageable))
-                {
-                    damageable.TakeDamage(_stats.Damage);
-                }
-
+                _lastDamaged = null;
                 return;
             }
 
-            if (damageable != null && ReferenceEquals(damageable, _lastDamaged) == false)
+            if (_comboHitTargets.Contains(damageable))
             {
-                damageable.TakeDamage(_stats.Damage);
+                _ricochetComboStep = 0;
             }
 
+            if (ReferenceEquals(damageable, _lastDamaged))
+            {
+                return;
+            }
+
+            DealDirectDamage(damageable);
             _lastDamaged = damageable;
+        }
+
+        private void DealDirectDamage(IDamageable damageable)
+        {
+            int damage = GetDirectDamage(damageable);
+            damageable.TakeDamage(damage);
+        }
+
+        private int GetDirectDamage(IDamageable damageable)
+        {
+            bool isNewTarget = _comboHitTargets.Add(damageable);
+
+            if (isNewTarget == false)
+            {
+                _ricochetComboStep = 0;
+                return _stats.Damage;
+            }
+
+            int comboLevel = _stats.RicochetComboLevel;
+
+            if (comboLevel <= 0)
+            {
+                return _stats.Damage;
+            }
+
+            long bonus =
+                (long)_ricochetComboStep *
+                comboLevel *
+                Math.Max(
+                    1,
+                    _stats.RicochetComboDamagePerLevel);
+
+            _ricochetComboStep = Mathf.Min(
+                _ricochetComboStep + 1,
+                Mathf.Max(
+                    1,
+                    _stats.MaxRicochetComboSteps));
+
+            long result = _stats.Damage + bonus;
+
+            if (result >= int.MaxValue)
+            {
+                return int.MaxValue;
+            }
+
+            return (int)Math.Max(0, result);
         }
 
         private void ApplyRicochet(Vector3 normal)

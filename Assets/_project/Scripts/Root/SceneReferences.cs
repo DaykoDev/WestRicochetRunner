@@ -8,6 +8,7 @@ using WestRicochet.Gameplay.Level.Runtime;
 using WestRicochet.Gameplay.Obstacles.Spawning;
 using WestRicochet.Gameplay.Player;
 using WestRicochet.Gameplay.Player.Damage;
+using WestRicochet.Gameplay.Player.Feedback;
 using WestRicochet.Gameplay.Player.Visuals;
 using WestRicochet.Gameplay.Rewards;
 using WestRicochet.Gameplay.Rewards.Flow;
@@ -36,6 +37,9 @@ namespace WestRicochet.Root
         [SerializeField] private PlayerController _player;
         [SerializeField] private PlayerHealth _playerHealth;
 
+        [Header("Player Audio")]
+        [SerializeField] private PlayerShotAudio _playerShotAudio;
+
         [Header("Gameplay")]
         [SerializeField] private LevelGenerator _levelGenerator;
         [SerializeField] private TrackScroller _trackScroller;
@@ -56,6 +60,7 @@ namespace WestRicochet.Root
         [Header("Milestones")]
         [SerializeField] private MilestonesScreen _milestonesScreen;
         [SerializeField] private MilestoneCatalog _milestoneCatalog;
+        [SerializeField] private MilestoneClaimFeedback _milestoneClaimFeedback;
 
         [Header("Customization")]
         [SerializeField] private CustomizationScreen _customizationScreen;
@@ -76,6 +81,7 @@ namespace WestRicochet.Root
 
         public PlayerController Player => _player;
         public PlayerHealth PlayerHealth => _playerHealth;
+        public PlayerShotAudio PlayerShotAudio => _playerShotAudio;
 
         public LevelGenerator LevelGenerator => _levelGenerator;
         public TrackScroller TrackScroller => _trackScroller;
@@ -94,6 +100,8 @@ namespace WestRicochet.Root
 
         public MilestonesScreen MilestonesScreen => _milestonesScreen;
         public MilestoneCatalog MilestoneCatalog => _milestoneCatalog;
+        public MilestoneClaimFeedback MilestoneClaimFeedback => _milestoneClaimFeedback;
+
         public CustomizationScreen CustomizationScreen => _customizationScreen;
         public RevolverSkinCatalog RevolverSkinCatalog => _revolverSkinCatalog;
         public CustomizationCameraController CustomizationCamera => _customizationCamera;
@@ -114,6 +122,7 @@ namespace WestRicochet.Root
 
             ValidateReference(_player, nameof(_player), errors);
             ValidateReference(_playerHealth, nameof(_playerHealth), errors);
+            ValidateReference(_playerShotAudio, nameof(_playerShotAudio), errors);
 
             ValidateReference(_levelGenerator, nameof(_levelGenerator), errors);
             ValidateReference(_trackScroller, nameof(_trackScroller), errors);
@@ -132,6 +141,8 @@ namespace WestRicochet.Root
 
             ValidateReference(_milestonesScreen, nameof(_milestonesScreen), errors);
             ValidateReference(_milestoneCatalog, nameof(_milestoneCatalog), errors);
+            ValidateReference(_milestoneClaimFeedback, nameof(_milestoneClaimFeedback), errors);
+
             ValidateReference(_customizationScreen, nameof(_customizationScreen), errors);
             ValidateReference(_revolverSkinCatalog, nameof(_revolverSkinCatalog), errors);
             ValidateReference(_customizationCamera, nameof(_customizationCamera), errors);

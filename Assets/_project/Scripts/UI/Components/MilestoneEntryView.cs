@@ -13,8 +13,11 @@ namespace WestRicochet.UI.Components
         [SerializeField] private LocalizedText _title;
         [SerializeField] private TMP_Text _progressText;
         [SerializeField] private Slider _progressBar;
+
+        [Header("Claim Button")]
         [SerializeField] private Button _claimButton;
-        [SerializeField] private LocalizedText _claimButtonText;
+        [SerializeField] private Image _claimCoinIcon;
+        [SerializeField] private TMP_Text _claimRewardText;
 
         public MilestoneType Type => _type;
 
@@ -46,9 +49,18 @@ namespace WestRicochet.UI.Components
             _progressBar.maxValue = target;
             _progressBar.value = displayedValue;
 
-            _claimButton.interactable = canClaim;
+            _claimRewardText.text = $"+{definition.CoinReward:N0}";
 
-            _claimButtonText.SetKey(LocalizationKeys.MilestoneClaim);
+            if (_claimCoinIcon != null)
+            {
+                _claimCoinIcon.enabled = definition.CoinReward > 0;
+
+                _claimCoinIcon.color = canClaim
+                    ? Color.white
+                    : _claimButton.colors.disabledColor;
+            }
+
+            _claimButton.interactable = canClaim;
         }
 
         private void OnClaimClicked()

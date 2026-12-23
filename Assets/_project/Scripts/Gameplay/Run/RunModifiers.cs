@@ -37,6 +37,9 @@ namespace WestRicochet.Gameplay.Run
         public BallBehavior ActiveBallBehavior { get; private set; } = BallBehavior.Normal;
 
         public int FanFireLevel { get; private set; }
+        public int PiercingLevel { get; private set; }
+        public int HeavyBallLevel { get; private set; }
+        public int RicochetComboLevel { get; private set; }
 
         public bool IsFanFireEnabled => FanFireLevel > 0;
 
@@ -150,16 +153,39 @@ namespace WestRicochet.Gameplay.Run
             {
                 case UpgradeType.ExplosiveBalls:
                     ActiveBallBehavior |= BallBehavior.Explosive;
+
                     break;
 
                 case UpgradeType.PiercingBalls:
                     ActiveBallBehavior |= BallBehavior.Piercing;
+
+                    if (PiercingLevel < int.MaxValue)
+                    {
+                        PiercingLevel++;
+                    }
+
                     break;
 
                 case UpgradeType.FanFire:
                     if (FanFireLevel < int.MaxValue)
                     {
                         FanFireLevel++;
+                    }
+
+                    break;
+
+                case UpgradeType.HeavyBalls:
+                    if (HeavyBallLevel < int.MaxValue)
+                    {
+                        HeavyBallLevel++;
+                    }
+
+                    break;
+
+                case UpgradeType.RicochetCombo:
+                    if (RicochetComboLevel < int.MaxValue)
+                    {
+                        RicochetComboLevel++;
                     }
 
                     break;
