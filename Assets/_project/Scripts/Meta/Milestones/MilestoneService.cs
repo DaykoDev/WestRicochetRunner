@@ -66,11 +66,6 @@ namespace WestRicochet.Meta.Milestones
             return _progress[(int)type];
         }
 
-        public int GetClaimedStageCount(MilestoneType type)
-        {
-            return _claimedStages[(int)type];
-        }
-
         public bool CanClaim(MilestoneType type)
         {
             MilestoneDefinition definition = GetCurrentDefinition(type);

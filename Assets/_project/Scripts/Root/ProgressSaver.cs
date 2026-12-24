@@ -101,7 +101,7 @@ namespace WestRicochet.Root
             _settingsService.SoundEnabledChanged += OnSettingChanged;
             _settingsService.MusicEnabledChanged += OnSettingChanged;
 
-            _runState.Lost += OnRunLost;
+            _runState.RunFailed += OnRunLost;
             _mainMenuState.Entered += OnMainMenuEntered;
 
             _coinsFlow.RewardGranted += OnCriticalSaveRequested;
@@ -123,7 +123,7 @@ namespace WestRicochet.Root
             _settingsService.SoundEnabledChanged -= OnSettingChanged;
             _settingsService.MusicEnabledChanged -= OnSettingChanged;
 
-            _runState.Lost -= OnRunLost;
+            _runState.RunFailed -= OnRunLost;
             _mainMenuState.Entered -= OnMainMenuEntered;
 
             _coinsFlow.RewardGranted -= OnCriticalSaveRequested;

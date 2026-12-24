@@ -41,8 +41,6 @@ namespace WestRicochet.Gameplay.Run
         public int HeavyBallLevel { get; private set; }
         public int RicochetComboLevel { get; private set; }
 
-        public bool IsFanFireEnabled => FanFireLevel > 0;
-
         public int FanFireProjectileCount =>
             Math.Max(
                 1,

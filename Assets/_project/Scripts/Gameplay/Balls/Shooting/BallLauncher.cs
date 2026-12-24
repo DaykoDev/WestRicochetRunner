@@ -20,22 +20,10 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
         [Header("Base Stats")]
         [SerializeField] private BallStats _ballStats;
-
-        [Header("Explosive Balls")]
-        [SerializeField, Min(0f)] private float _explosionRadius = 2.5f;
+        [SerializeField] private BallStatsCalculator _ballStatsCalculator = new();
 
         [Header("Fan Fire")]
         [SerializeField, Range(0f, 89f)] private float _fanFireAngle = 15f;
-
-        [Header("Heavy Ball")]
-        [SerializeField, Min(1f)] private float _heavyBallDamageMultiplierPerLevel = 2f;
-        [SerializeField, Range(0.01f, 1f)] private float _heavyBallSpeedMultiplierPerLevel = 0.5f;
-        [SerializeField, Min(0f)] private float _heavyBallRadiusPerLevel = 2;
-        [SerializeField, Min(1f)] private float _maxHeavyBallRadiusMultiplier = 5f;
-
-        [Header("Ricochet Combo")]
-        [SerializeField, Min(1)] private int _ricochetComboDamagePerLevel = 1;
-        [SerializeField, Min(1)] private int _maxRicochetComboSteps = 5;
 
         private readonly List<Ball> _volleyBalls = new();
 
@@ -47,70 +35,21 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
         public event Action<int> Fired;
 
-        private BallStats CurrentStats
-        {
-            get
-            {
-                BallStats stats = _ballStats;
-
-                stats.Behavior = BallBehavior.Normal;
-                stats.ExplosionRadius = 0f;
-                stats.ExplosionDamage = 0;
-                stats.PiercingCount = 0;
-
-                stats.RadiusMultiplier = 1f;
-                stats.RicochetComboLevel = 0;
-                stats.RicochetComboDamagePerLevel = _ricochetComboDamagePerLevel;
-                stats.MaxRicochetComboSteps = _maxRicochetComboSteps;
-
-                if (_runModifiers == null)
-                {
-                    return stats;
-                }
-
-                int heavyBallLevel = _runModifiers.HeavyBallLevel;
-
-                int regularDamage = stats.Damage + _runModifiers.BallDamageBonus;
-
-                double heavyDamage = regularDamage * Math.Pow(_heavyBallDamageMultiplierPerLevel, heavyBallLevel);
-
-                stats.Damage = heavyDamage >= int.MaxValue
-                    ? int.MaxValue
-                    : (int)Math.Round(
-                        heavyDamage,
-                        MidpointRounding.AwayFromZero);
-
-                float heavySpeedMultiplier = Mathf.Pow(_heavyBallSpeedMultiplierPerLevel, heavyBallLevel);
-
-                stats.Speed *= _runModifiers.BallSpeedMultiplier * heavySpeedMultiplier;
-
-                stats.MaxBounces += _runModifiers.BounceCountBonus;
-                stats.Behavior = _runModifiers.ActiveBallBehavior;
-                stats.PiercingCount = _runModifiers.PiercingLevel;
-
-                stats.RadiusMultiplier = Mathf.Min(
-                    _maxHeavyBallRadiusMultiplier,
-                    1f + heavyBallLevel * _heavyBallRadiusPerLevel);
-
-                stats.RicochetComboLevel = _runModifiers.RicochetComboLevel;
-
-                bool isExplosive = (stats.Behavior & BallBehavior.Explosive) != 0;
-
-                if (isExplosive)
-                {
-                    stats.ExplosionRadius = _explosionRadius;
-                    stats.ExplosionDamage = stats.Damage;
-                }
-
-                return stats;
-            }
-        }
+        private BallStats CurrentStats =>
+            _ballStatsCalculator.Calculate(
+                _ballStats,
+                _runModifiers);
 
         private void Awake()
         {
-            if (_ballQueue == null || _playerAimer == null)
+            if (_ballQueue == null
+                || _playerAimer == null
+                || _ballStatsCalculator == null)
             {
-                Debug.LogError("BallLauncher: BallQueue and PlayerAimer must be assigned.", this);
+                Debug.LogError(
+                    "BallLauncher: BallQueue, PlayerAimer and " +
+                    "BallStatsCalculator must be assigned.",
+                    this);
 
                 enabled = false;
                 return;

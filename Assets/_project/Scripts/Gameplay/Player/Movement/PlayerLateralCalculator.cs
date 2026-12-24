@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WestRicochet.Gameplay.Player.Movement
 {
-    public class PlayerLateralCalculator : MonoBehaviour
+    public sealed class PlayerLateralCalculator : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float _sensitivity = 6f;
         [SerializeField] private float _lateralLimit = 3f;
@@ -57,6 +57,11 @@ namespace WestRicochet.Gameplay.Player.Movement
         public void SetLateralLimit(float limit)
         {
             _lateralLimit = Mathf.Max(0f, limit);
+
+            _targetX = Mathf.Clamp(
+                _targetX,
+                -_lateralLimit,
+                _lateralLimit);
         }
     }
 }

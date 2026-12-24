@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using WestRicochet.Gameplay.Obstacles.Core;
+using WestRicochet.Gameplay.Obstacles.Spawning;
 using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Gameplay.Run;
 using WestRicochet.Infrastructure.Ads;
@@ -10,8 +12,16 @@ namespace WestRicochet.Root
 {
     public sealed class RunComposition : IDisposable
     {
+        private readonly ObstacleFactory _obstacleFactory;
+        private readonly RunRewardCollector _rewardCollector;
+
         public RunComposition(SceneReferences sceneReferences, MetaComposition meta, AdsService adsService)
         {
+            _obstacleFactory = sceneReferences.ObstacleFactory;
+            _rewardCollector = sceneReferences.RunRewardCollector;
+
+            _obstacleFactory.Created += OnObstacleCreated;
+
             SecondChance = new SecondChanceFlow(
                 adsService,
                 sceneReferences.ObstacleAreaReleaser,
@@ -101,6 +111,11 @@ namespace WestRicochet.Root
 
         public void Dispose()
         {
+            if (_obstacleFactory != null)
+            {
+                _obstacleFactory.Created -= OnObstacleCreated;
+            }
+
             ProgressTracker?.Dispose();
             GameFlow?.Dispose();
             FinalRewardRetry?.Dispose();
@@ -108,6 +123,11 @@ namespace WestRicochet.Root
             SecondChance?.Dispose();
             VictoryMultiplier?.Dispose();
             MenuCoins?.Dispose();
+        }
+
+        private void OnObstacleCreated(Obstacle obstacle)
+        {
+            _rewardCollector.RegisterObstacle(obstacle);
         }
     }
 }

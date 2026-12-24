@@ -31,13 +31,13 @@ namespace WestRicochet.UI.Screens
 
         private ScreenState _state = ScreenState.Hidden;
 
-        public event Action Shown;
+        public event Action Opened;
         public event Action SpinRequested;
         public event Action SpinStarted;
-        public event Action SpinTick;
+        public event Action SpinTicked;
         public event Action SpinStopped;
         public event Action ResultShown;
-        public event Action Hidden;
+        public event Action Closed;
         public event Action AnimationCompleted;
 
         public event Action ContinueRequested;
@@ -99,7 +99,7 @@ namespace WestRicochet.UI.Screens
 
             _glowView.StartGlow();
 
-            Shown?.Invoke();
+            Opened?.Invoke();
 
             return true;
         }
@@ -116,7 +116,7 @@ namespace WestRicochet.UI.Screens
                 _resultView.HideActions();
             }
 
-            Hidden?.Invoke();
+            Closed?.Invoke();
 
             gameObject.SetActive(false);
         }
@@ -227,7 +227,7 @@ namespace WestRicochet.UI.Screens
                 _wheel.Spin(
                     selectedIndex,
                     _rewards.Count,
-                    () => SpinTick?.Invoke()));
+                    () => SpinTicked?.Invoke()));
 
             _spinSequence.AppendCallback(() =>
             {

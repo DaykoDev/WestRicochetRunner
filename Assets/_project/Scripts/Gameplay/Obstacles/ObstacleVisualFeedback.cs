@@ -52,7 +52,7 @@ namespace WestRicochet.Gameplay.Obstacles
 
             _obstacle.HealthChanged += OnHealthChanged;
             _obstacle.Defeated += OnDestroyed;
-            _obstacle.ReturnedToPool += OnReturnedToPool;
+            _obstacle.Returned += OnReturnedToPool;
         }
 
         private void OnDisable()
@@ -66,7 +66,7 @@ namespace WestRicochet.Gameplay.Obstacles
 
             _obstacle.HealthChanged -= OnHealthChanged;
             _obstacle.Defeated -= OnDestroyed;
-            _obstacle.ReturnedToPool -= OnReturnedToPool;
+            _obstacle.Returned -= OnReturnedToPool;
         }
 
         public void SetDestructionEffectPool(EffectPool effectPool)

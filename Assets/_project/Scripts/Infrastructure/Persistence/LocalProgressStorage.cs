@@ -41,9 +41,7 @@ namespace WestRicochet.Infrastructure.Persistence
             try
             {
                 string json = JsonUtility.ToJson(data);
-
                 PlayerPrefs.SetString(SaveKey, json);
-                PlayerPrefs.Save();
             }
             catch (Exception exception)
             {

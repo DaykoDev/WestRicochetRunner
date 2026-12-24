@@ -24,7 +24,7 @@ namespace WestRicochet.Gameplay.Obstacles.Core
         public event Action<int, int> HealthChanged;
         public event Action<Obstacle> Defeated;
         public event Action<Obstacle> Removed;
-        public event Action<Obstacle> ReturnedToPool;
+        public event Action<Obstacle> Returned;
 
         public int ContactDamage => _contactDamage;
         public int CurrentHealth => _currentHealth;
@@ -99,7 +99,7 @@ namespace WestRicochet.Gameplay.Obstacles.Core
 
         public void OnReturnedToPool()
         {
-            ReturnedToPool?.Invoke(this);
+            Returned?.Invoke(this);
         }
 
         protected virtual void OnDied()

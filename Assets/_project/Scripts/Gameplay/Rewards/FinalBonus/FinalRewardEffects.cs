@@ -41,24 +41,24 @@ namespace WestRicochet.UI
                 return;
             }
 
-            _screen.Shown += OnShown;
+            _screen.Opened += OnShown;
             _screen.SpinStarted += OnSpinStarted;
-            _screen.SpinTick += OnSpinTick;
+            _screen.SpinTicked += OnSpinTick;
             _screen.SpinStopped += OnSpinStopped;
             _screen.ResultShown += OnResultShown;
-            _screen.Hidden += OnHidden;
+            _screen.Closed += OnHidden;
         }
 
         private void OnDisable()
         {
             if (_screen != null)
             {
-                _screen.Shown -= OnShown;
+                _screen.Opened -= OnShown;
                 _screen.SpinStarted -= OnSpinStarted;
-                _screen.SpinTick -= OnSpinTick;
+                _screen.SpinTicked -= OnSpinTick;
                 _screen.SpinStopped -= OnSpinStopped;
                 _screen.ResultShown -= OnResultShown;
-                _screen.Hidden -= OnHidden;
+                _screen.Closed -= OnHidden;
             }
 
             StopSegmentTicks();

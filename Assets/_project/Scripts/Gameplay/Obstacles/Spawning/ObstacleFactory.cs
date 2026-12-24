@@ -5,7 +5,6 @@ using WestRicochet.Gameplay.Effects;
 using WestRicochet.Gameplay.Obstacles.Calculations;
 using WestRicochet.Gameplay.Obstacles.Core;
 using WestRicochet.Gameplay.Obstacles.Types;
-using WestRicochet.Gameplay.Rewards.Flow;
 using WestRicochet.Infrastructure.Pooling;
 
 namespace WestRicochet.Gameplay.Obstacles.Spawning
@@ -24,9 +23,10 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
 
         [Header("Calculators")]
         [SerializeField] private ObstacleHealthCalculator _healthCalculator;
-        [SerializeField] private RunRewardCollector _rewardCollector;
 
         private readonly Dictionary<Obstacle, ComponentPool<Obstacle>> _pools = new();
+
+        public event Action<Obstacle> Created;
 
         public IReadOnlyList<ObstacleEntry> Entries =>
             _catalog != null
@@ -56,7 +56,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                     continue;
                 }
 
-                ComponentPool<Obstacle> pool = new ComponentPool<Obstacle>(
+                ComponentPool<Obstacle> pool = new(
                     entry.Prefab,
                     _poolContainer,
                     _prewarmPerType,
@@ -100,12 +100,14 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             obstacle.transform.SetParent(parent);
             obstacle.transform.SetPositionAndRotation(position, rotation);
 
-            ConfigureAndRegister(
+            ConfigureObstacle(
                 obstacle,
                 level,
                 section,
                 healthMultiplier,
                 playerPower);
+
+            Created?.Invoke(obstacle);
 
             return obstacle;
         }
@@ -118,7 +120,7 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
             }
         }
 
-        private void ConfigureAndRegister(
+        private void ConfigureObstacle(
             Obstacle obstacle,
             int level,
             ObstacleSection section,
@@ -131,11 +133,6 @@ namespace WestRicochet.Gameplay.Obstacles.Spawning
                 _healthCalculator,
                 healthMultiplier,
                 playerPower);
-
-            if (_rewardCollector != null)
-            {
-                _rewardCollector.RegisterObstacle(obstacle);
-            }
         }
 
         private void InitializeObstacleDependencies(Obstacle obstacle)

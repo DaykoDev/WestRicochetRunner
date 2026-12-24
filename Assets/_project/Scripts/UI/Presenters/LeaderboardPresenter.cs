@@ -11,8 +11,8 @@ namespace WestRicochet.UI.Presenters
 
         public LeaderboardPresenter(LeaderboardScreen screen, ILeaderboardService leaderboardService)
         {
-            _screen = screen;
-            _leaderboardService = leaderboardService;
+            _screen = screen ?? throw new ArgumentNullException(nameof(screen));
+            _leaderboardService = leaderboardService ?? throw new ArgumentNullException(nameof(leaderboardService));
 
             _screen.Initialize(_leaderboardService);
 

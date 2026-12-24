@@ -47,21 +47,21 @@ namespace WestRicochet.Root
         {
             _run.BootstrapState.Completed += OnBootstrapCompleted;
 
-            _run.MainMenuState.Entered += _ui.MainMenu.HandleStateEntered;
-            _run.MainMenuState.Exited += _ui.MainMenu.HandleStateExited;
+            _run.MainMenuState.Entered += _ui.MainMenu.OnStateEntered;
+            _run.MainMenuState.Exited += _ui.MainMenu.OnStateExited;
 
-            _run.RunState.Entered += _ui.Run.HandleStateEntered;
+            _run.RunState.Entered += _ui.Run.OnStateEntered;
             _run.RunState.Entered += OnRunEntered;
-            _run.RunState.Exited += _ui.Run.HandleStateExited;
+            _run.RunState.Exited += _ui.Run.OnStateExited;
 
-            _run.FinalRewardState.Entered += _ui.FinalReward.HandleStateEntered;
-            _run.FinalRewardState.Exited += _ui.FinalReward.HandleStateExited;
+            _run.FinalRewardState.Entered += _ui.FinalReward.OnStateEntered;
+            _run.FinalRewardState.Exited += _ui.FinalReward.OnStateExited;
 
-            _run.VictoryState.Entered += _ui.Victory.HandleStateEntered;
-            _run.VictoryState.Exited += _ui.Victory.HandleStateExited;
+            _run.VictoryState.Entered += _ui.Victory.OnStateEntered;
+            _run.VictoryState.Exited += _ui.Victory.OnStateExited;
 
-            _run.DefeatState.Entered += _ui.Defeat.HandleStateEntered;
-            _run.DefeatState.Exited += _ui.Defeat.HandleStateExited;
+            _run.DefeatState.Entered += _ui.Defeat.OnStateEntered;
+            _run.DefeatState.Exited += _ui.Defeat.OnStateExited;
 
             _meta.Progress.BestLevelChanged += _leaderboardService.SubmitScore;
 
@@ -72,21 +72,21 @@ namespace WestRicochet.Root
         {
             _run.BootstrapState.Completed -= OnBootstrapCompleted;
 
-            _run.MainMenuState.Entered -= _ui.MainMenu.HandleStateEntered;
-            _run.MainMenuState.Exited -= _ui.MainMenu.HandleStateExited;
+            _run.MainMenuState.Entered -= _ui.MainMenu.OnStateEntered;
+            _run.MainMenuState.Exited -= _ui.MainMenu.OnStateExited;
 
-            _run.RunState.Entered -= _ui.Run.HandleStateEntered;
+            _run.RunState.Entered -= _ui.Run.OnStateEntered;
             _run.RunState.Entered -= OnRunEntered;
-            _run.RunState.Exited -= _ui.Run.HandleStateExited;
+            _run.RunState.Exited -= _ui.Run.OnStateExited;
 
-            _run.FinalRewardState.Entered -= _ui.FinalReward.HandleStateEntered;
-            _run.FinalRewardState.Exited -= _ui.FinalReward.HandleStateExited;
+            _run.FinalRewardState.Entered -= _ui.FinalReward.OnStateEntered;
+            _run.FinalRewardState.Exited -= _ui.FinalReward.OnStateExited;
 
-            _run.VictoryState.Entered -= _ui.Victory.HandleStateEntered;
-            _run.VictoryState.Exited -= _ui.Victory.HandleStateExited;
+            _run.VictoryState.Entered -= _ui.Victory.OnStateEntered;
+            _run.VictoryState.Exited -= _ui.Victory.OnStateExited;
 
-            _run.DefeatState.Entered -= _ui.Defeat.HandleStateEntered;
-            _run.DefeatState.Exited -= _ui.Defeat.HandleStateExited;
+            _run.DefeatState.Entered -= _ui.Defeat.OnStateEntered;
+            _run.DefeatState.Exited -= _ui.Defeat.OnStateExited;
 
             _meta.Progress.BestLevelChanged -= _leaderboardService.SubmitScore;
 

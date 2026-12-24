@@ -46,8 +46,7 @@ namespace WestRicochet.Gameplay.Rewards.Flow
                 return;
             }
 
-            _requestedCoins =
-                _rewardCollector.CollectedThisRun;
+            _requestedCoins = _rewardCollector.CollectedThisRun;
 
             StartRequest(AdsPlacements.VictoryMultiplier);
         }
@@ -56,8 +55,7 @@ namespace WestRicochet.Gameplay.Rewards.Flow
         {
             _isUsed = true;
 
-            int bonus = Mathf.RoundToInt(
-                _requestedCoins * (_multiplier - 1f));
+            int bonus = Mathf.RoundToInt(_requestedCoins * (_multiplier - 1f));
 
             if (bonus > 0)
             {

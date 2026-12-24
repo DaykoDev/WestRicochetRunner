@@ -47,7 +47,7 @@ namespace WestRicochet.UI.Presenters
 
         public event Action SettingsRequested;
 
-        public void HandleStateEntered()
+        public void OnStateEntered()
         {
             _screen.SetTutorialVisible(_playerProgress.IsTutorialCompleted == false);
             _screen.Show();
@@ -58,7 +58,7 @@ namespace WestRicochet.UI.Presenters
             _screen.SetBallCount(_ballQueue.AvailableCount, _ballQueue.Capacity);
         }
 
-        public void HandleStateExited()
+        public void OnStateExited()
         {
             _screen.Hide();
         }

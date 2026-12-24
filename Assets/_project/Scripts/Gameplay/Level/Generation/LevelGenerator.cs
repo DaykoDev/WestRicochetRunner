@@ -204,8 +204,7 @@ namespace WestRicochet.Gameplay.Level.Generation
 
             if (usePreparedFirstLevel)
             {
-                sequence = new List<TrackSection>(
-                    _firstLevelSections);
+                sequence = new List<TrackSection>(_firstLevelSections);
             }
             else
             {

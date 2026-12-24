@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WestRicochet.Gameplay.Player.Shooting
@@ -15,6 +16,14 @@ namespace WestRicochet.Gameplay.Player.Shooting
         [SerializeField] private Transform _secondaryFirePoint;
 
         private bool _isTrajectoryCentered;
+
+        private void Awake()
+        {
+            if (_firePoint == null)
+            {
+                throw new InvalidOperationException($"{nameof(PlayerAimer)} requires a fire point reference.");
+            }
+        }
 
         public Vector3 FirePointPosition => _firePoint.position;
 

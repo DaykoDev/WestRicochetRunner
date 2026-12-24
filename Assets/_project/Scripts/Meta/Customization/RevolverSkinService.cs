@@ -8,21 +8,22 @@ namespace WestRicochet.Meta.Customization
 {
     public sealed class RevolverSkinService : IDisposable
     {
-        private readonly IReadOnlyList<RevolverSkinDefinition> _skins;
+        private readonly Dictionary<string, RevolverSkinDefinition> _skinsById = new();
         private readonly Wallet _wallet;
         private readonly HashSet<string> _purchasedIds = new();
         private readonly string _defaultSkinId;
 
-        public RevolverSkinService(
-            PlayerSaveData saveData,
-            RevolverSkinCatalog catalog,
-            Wallet wallet)
+        public RevolverSkinService(PlayerSaveData saveData, RevolverSkinCatalog catalog, Wallet wallet)
         {
-            _skins = catalog != null && catalog.Skins != null
-                ? catalog.Skins
-                : Array.Empty<RevolverSkinDefinition>();
+            if (catalog == null)
+            {
+                throw new ArgumentNullException(nameof(catalog));
+            }
 
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+
+            RegisterSkins(catalog);
+
             _defaultSkinId = catalog.DefaultSkinId;
 
             string defaultId = GetDefaultSkinId();
@@ -43,10 +44,9 @@ namespace WestRicochet.Meta.Customization
                 }
             }
 
-            SelectedSkinId =
-                IsPurchased(saveData?.SelectedRevolverSkinId)
-                    ? saveData.SelectedRevolverSkinId
-                    : defaultId;
+            SelectedSkinId = IsPurchased(saveData?.SelectedRevolverSkinId)
+                ? saveData.SelectedRevolverSkinId
+                : defaultId;
 
             _wallet.BalanceChanged += OnWalletBalanceChanged;
         }
@@ -65,15 +65,9 @@ namespace WestRicochet.Meta.Customization
                 return null;
             }
 
-            foreach (RevolverSkinDefinition skin in _skins)
-            {
-                if (skin != null && skin.Id == id)
-                {
-                    return skin;
-                }
-            }
-
-            return null;
+            return _skinsById.TryGetValue(id, out RevolverSkinDefinition skin)
+                ? skin
+                : null;
         }
 
         public void Dispose()
@@ -147,6 +141,11 @@ namespace WestRicochet.Meta.Customization
 
         public void WriteTo(PlayerSaveData data)
         {
+            if (data == null)
+            {
+                throw new ArgumentNullException(nameof(data));
+            }
+
             data.PurchasedSkinIds = new string[_purchasedIds.Count];
 
             _purchasedIds.CopyTo(data.PurchasedSkinIds);
@@ -166,6 +165,40 @@ namespace WestRicochet.Meta.Customization
             }
 
             Changed?.Invoke();
+        }
+
+        private void RegisterSkins(RevolverSkinCatalog catalog)
+        {
+            if (catalog.Skins == null)
+            {
+                return;
+            }
+
+            foreach (RevolverSkinDefinition skin in catalog.Skins)
+            {
+                if (skin == null)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(skin.Id))
+                {
+                    Debug.LogError("RevolverSkinService: skin with an empty id is skipped.");
+
+                    continue;
+                }
+
+                if (_skinsById.ContainsKey(skin.Id))
+                {
+                    Debug.LogError(
+                        $"RevolverSkinService: duplicate skin id '{skin.Id}'. " +
+                        "The first definition is kept.");
+
+                    continue;
+                }
+
+                _skinsById.Add(skin.Id, skin);
+            }
         }
 
         private string GetDefaultSkinId()

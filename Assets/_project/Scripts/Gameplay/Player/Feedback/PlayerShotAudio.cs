@@ -44,10 +44,10 @@ namespace WestRicochet.Gameplay.Player.Feedback
 
             if (_skinService != null)
             {
-                _skinService.Changed += ApplySelectedSkin;
+                _skinService.Changed += OnSelectedSkinChanged;
             }
 
-            ApplySelectedSkin();
+            OnSelectedSkinChanged();
         }
 
         private void OnEnable()
@@ -66,7 +66,7 @@ namespace WestRicochet.Gameplay.Player.Feedback
             }
         }
 
-        private void ApplySelectedSkin()
+        private void OnSelectedSkinChanged()
         {
             RevolverSkinDefinition skin = _skinService?.GetSelectedSkin();
 
@@ -116,7 +116,7 @@ namespace WestRicochet.Gameplay.Player.Feedback
         {
             if (_skinService != null)
             {
-                _skinService.Changed -= ApplySelectedSkin;
+                _skinService.Changed -= OnSelectedSkinChanged;
                 _skinService = null;
             }
         }

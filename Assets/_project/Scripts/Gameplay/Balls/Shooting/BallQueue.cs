@@ -70,8 +70,8 @@ namespace WestRicochet.Gameplay.Balls.Shooting
             _availableCount--;
             AvailableCountChanged?.Invoke(_availableCount, _currentCapacity);
 
-            ball.ReturnedToPool -= OnBallReturnedToPool;
-            ball.ReturnedToPool += OnBallReturnedToPool;
+            ball.Returned -= OnBallReturnedToPool;
+            ball.Returned += OnBallReturnedToPool;
 
             return true;
         }
@@ -139,7 +139,7 @@ namespace WestRicochet.Gameplay.Balls.Shooting
 
         private void OnBallReturnedToPool(Ball ball)
         {
-            ball.ReturnedToPool -= OnBallReturnedToPool;
+            ball.Returned -= OnBallReturnedToPool;
             _availableCount = Mathf.Min(_availableCount + 1, _currentCapacity);
             AvailableCountChanged?.Invoke(_availableCount, _currentCapacity);
         }

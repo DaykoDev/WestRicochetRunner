@@ -118,7 +118,10 @@ namespace WestRicochet.Gameplay.Rewards.Flow
                 return;
             }
 
-            CollectedThisRun += amount;
+            CollectedThisRun = (int)Math.Min(
+                int.MaxValue,
+                (long)CollectedThisRun + amount);
+
             _wallet.Add(amount);
 
             CollectedThisRunChanged?.Invoke(CollectedThisRun);

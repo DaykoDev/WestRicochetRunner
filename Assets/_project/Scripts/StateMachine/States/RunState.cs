@@ -44,8 +44,8 @@ namespace WestRicochet.StateMachine.States
 
         public event Action Entered;
         public event Action Exited;
-        public event Action Won;
-        public event Action Lost;
+        public event Action RunCompleted;
+        public event Action RunFailed;
 
         public event Action Failed;
 
@@ -126,7 +126,7 @@ namespace WestRicochet.StateMachine.States
                 return;
             }
 
-            Won?.Invoke();
+            RunCompleted?.Invoke();
         }
 
         public void RequestLose()
@@ -136,7 +136,7 @@ namespace WestRicochet.StateMachine.States
                 return;
             }
 
-            Lost?.Invoke();
+            RunFailed?.Invoke();
         }
 
         public void ClearRun()

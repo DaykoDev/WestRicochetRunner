@@ -5,7 +5,7 @@ namespace WestRicochet.Infrastructure.Pooling
     public interface IPoolable<T>
     {
         event Action<T> Removed;
-        event Action<T> ReturnedToPool;
+        event Action<T> Returned;
 
         void OnReturnedToPool();
     }

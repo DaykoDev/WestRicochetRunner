@@ -34,7 +34,7 @@ namespace WestRicochet.UI.Presenters
 
         public event Action MainMenuRequested;
 
-        public void HandleStateEntered()
+        public void OnStateEntered()
         {
             _screen.ResetCollectedCoins();
             _screen.SetCollectedCoins(_rewardCollector.CollectedThisRun);
@@ -46,7 +46,7 @@ namespace WestRicochet.UI.Presenters
             OnMultiplierAvailabilityChanged();
         }
 
-        public void HandleStateExited()
+        public void OnStateExited()
         {
             _multiplierFlow.Cancel();
             _screen.Hide();

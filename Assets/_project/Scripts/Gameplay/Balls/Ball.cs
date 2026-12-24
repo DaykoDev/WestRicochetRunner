@@ -31,7 +31,7 @@ namespace WestRicochet.Gameplay.Balls
         private bool _isActive;
 
         public event Action<Ball> Removed;
-        public event Action<Ball> ReturnedToPool;
+        public event Action<Ball> Returned;
         public event Action<Vector3> Ricocheted;
 
         public int LaunchId { get; private set; }
@@ -144,7 +144,7 @@ namespace WestRicochet.Gameplay.Balls
             _isActive = false;
             _lifetimeTimer = 0f;
 
-            ReturnedToPool?.Invoke(this);
+            Returned?.Invoke(this);
         }
 
         private void UpdateLifetime()

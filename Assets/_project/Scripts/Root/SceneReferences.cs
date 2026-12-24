@@ -42,6 +42,7 @@ namespace WestRicochet.Root
 
         [Header("Gameplay")]
         [SerializeField] private LevelGenerator _levelGenerator;
+        [SerializeField] private ObstacleFactory _obstacleFactory;
         [SerializeField] private TrackScroller _trackScroller;
         [SerializeField] private BallQueue _ballQueue;
         [SerializeField] private Wallet _wallet;
@@ -84,6 +85,7 @@ namespace WestRicochet.Root
         public PlayerShotAudio PlayerShotAudio => _playerShotAudio;
 
         public LevelGenerator LevelGenerator => _levelGenerator;
+        public ObstacleFactory ObstacleFactory => _obstacleFactory;
         public TrackScroller TrackScroller => _trackScroller;
         public BallQueue BallQueue => _ballQueue;
         public Wallet Wallet => _wallet;
@@ -125,6 +127,7 @@ namespace WestRicochet.Root
             ValidateReference(_playerShotAudio, nameof(_playerShotAudio), errors);
 
             ValidateReference(_levelGenerator, nameof(_levelGenerator), errors);
+            ValidateReference(_obstacleFactory, nameof(_obstacleFactory), errors);
             ValidateReference(_trackScroller, nameof(_trackScroller), errors);
             ValidateReference(_ballQueue, nameof(_ballQueue), errors);
             ValidateReference(_wallet, nameof(_wallet), errors);

@@ -11,6 +11,7 @@ namespace WestRicochet.Infrastructure.Persistence
 
         private bool _isSubscribed;
         private bool _isDisposed;
+        private bool _loadStarted;
         private string _latestJson;
 
         public void Load(Action<PlayerSaveData> onCompleted)
@@ -20,13 +21,28 @@ namespace WestRicochet.Infrastructure.Persistence
                 return;
             }
 
+            if (_loadStarted)
+            {
+                Debug.LogError(
+                    "CompositeProgressStorage: Load called more than once. " +
+                    "The storage keeps a single load state per session.");
+
+                return;
+            }
+
+            _loadStarted = true;
+
             if (YG2.isSDKEnabled)
             {
                 onCompleted.Invoke(ReadSave());
                 return;
             }
 
-            _pendingLoads.Add(onCompleted);
+            if (_pendingLoads.Contains(onCompleted) == false)
+            {
+                _pendingLoads.Add(onCompleted);
+            }
+
             SubscribeToSdkData();
         }
 
@@ -45,7 +61,7 @@ namespace WestRicochet.Infrastructure.Persistence
             {
                 Debug.LogError(
                     "YandexCloudProgressStorage: failed to serialize " +
-                    $"save data. {exception.Message}");
+                    $"save data. {exception}");
 
                 return;
             }
@@ -55,14 +71,15 @@ namespace WestRicochet.Infrastructure.Persistence
 
         public void Flush()
         {
-            if (_isDisposed ||
-                YG2.isSDKEnabled == false ||
-                YG2.saves == null)
+            if (_isDisposed)
             {
                 return;
             }
 
-            ApplyLatestJson();
+            if (ApplyLatestJson() == false)
+            {
+                return;
+            }
 
             YG2.SaveProgress();
         }
@@ -81,36 +98,57 @@ namespace WestRicochet.Infrastructure.Persistence
 
             _latestJson = null;
         }
-        private void ApplyLatestJson()
+
+        private bool ApplyLatestJson()
         {
-            if (_latestJson == null ||
-                YG2.isSDKEnabled == false ||
-                YG2.saves == null)
+            if (_latestJson == null
+                || YG2.isSDKEnabled == false
+                || YG2.saves == null)
             {
-                return;
+                return false;
             }
 
             YG2.saves.ProgressJson = _latestJson;
+            return true;
         }
 
         private PlayerSaveData ReadSave()
         {
             try
             {
-                string json = YG2.saves?.ProgressJson;
-
-                if (string.IsNullOrWhiteSpace(json))
+                if (YG2.saves == null)
                 {
+                    Debug.LogWarning(
+                        "YandexCloudProgressStorage: SDK save data is " +
+                        "unavailable. Cloud state is unknown.");
+
                     return null;
                 }
 
-                return JsonUtility.FromJson<PlayerSaveData>(json);
+                string json = YG2.saves.ProgressJson;
+
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return new PlayerSaveData();
+                }
+
+                PlayerSaveData data =
+                    JsonUtility.FromJson<PlayerSaveData>(json);
+
+                if (data == null)
+                {
+                    Debug.LogError(
+                        "YandexCloudProgressStorage: deserialized cloud " +
+                        "save is null. Cloud state is unknown.");
+                }
+
+                return data;
             }
             catch (Exception exception)
             {
                 Debug.LogError(
                     "YandexCloudProgressStorage: failed to deserialize " +
-                    $"save data. {exception.Message}");
+                    $"save data. Cloud state is unknown. {exception}");
 
                 return null;
             }
@@ -118,7 +156,7 @@ namespace WestRicochet.Infrastructure.Persistence
 
         private void SubscribeToSdkData()
         {
-            if (_isSubscribed)
+            if (_isSubscribed || _isDisposed)
             {
                 return;
             }
@@ -140,6 +178,11 @@ namespace WestRicochet.Infrastructure.Persistence
 
         private void OnSdkDataReceived()
         {
+            if (_isDisposed)
+            {
+                return;
+            }
+
             UnsubscribeFromSdkData();
 
             List<Action<PlayerSaveData>> callbacks = new(_pendingLoads);

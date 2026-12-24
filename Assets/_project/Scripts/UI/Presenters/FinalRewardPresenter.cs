@@ -52,7 +52,7 @@ namespace WestRicochet.UI.Presenters
 
         public event Action Completed;
 
-        public void HandleStateEntered()
+        public void OnStateEntered()
         {
             _isCompleted = false;
             _isSpinning = false;
@@ -82,7 +82,7 @@ namespace WestRicochet.UI.Presenters
             Completed?.Invoke();
         }
 
-        public void HandleStateExited()
+        public void OnStateExited()
         {
             _isCompleted = true;
             _isSpinning = false;

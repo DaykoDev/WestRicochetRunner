@@ -16,7 +16,7 @@ namespace WestRicochet.Infrastructure.Pooling
             T prefab,
             Transform container,
             int capacity = 20,
-            int _maxPooled = 50,
+            int maxPooled = 50,
             Action<T> onCreated = null)
         {
             if (container == null)
@@ -34,12 +34,12 @@ namespace WestRicochet.Infrastructure.Pooling
                 throw new ArgumentOutOfRangeException(nameof(capacity));
             }
 
-            if (_maxPooled < 1)
+            if (maxPooled < 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(_maxPooled));
+                throw new ArgumentOutOfRangeException(nameof(maxPooled));
             }
 
-            if (capacity > _maxPooled)
+            if (capacity > maxPooled)
             {
                 throw new ArgumentException("Capacity cannot exceed maxSize.", nameof(capacity));
             }
@@ -67,7 +67,7 @@ namespace WestRicochet.Infrastructure.Pooling
                 actionOnDestroy: instance => UnityEngine.Object.Destroy(instance.gameObject),
                 collectionCheck: true,
                 defaultCapacity: capacity,
-                maxSize: _maxPooled
+                maxSize: maxPooled
             );
         }
 

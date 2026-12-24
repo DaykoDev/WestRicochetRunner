@@ -31,18 +31,14 @@ namespace WestRicochet.UI.Screens
                 _closeButton == null ||
                 _outsideButton == null)
             {
-                Debug.LogError("LeaderboardScreen: All buttons must be assigned.", this);
-
-                enabled = false;
-                return;
+                throw new InvalidOperationException("LeaderboardScreen: all buttons must be assigned.");
             }
 
             if (_leaderboardService == null)
             {
-                Debug.LogError("LeaderboardScreen: Initialize was not called.", this);
-
-                enabled = false;
-                return;
+                throw new InvalidOperationException(
+                    "LeaderboardScreen must be initialized before activation. " +
+                    "Keep the screen inactive until LeaderboardPresenter is created.");
             }
 
             _authorizationButton.onClick.AddListener(OnAuthorizationClicked);
@@ -68,7 +64,7 @@ namespace WestRicochet.UI.Screens
 
         public void Initialize(ILeaderboardService leaderboardService)
         {
-            _leaderboardService = leaderboardService;
+            _leaderboardService = leaderboardService ?? throw new ArgumentNullException(nameof(leaderboardService));
         }
 
         public void Show()

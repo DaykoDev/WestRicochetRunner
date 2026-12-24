@@ -7,25 +7,35 @@ namespace WestRicochet.Infrastructure.Persistence
     public sealed class CompositeProgressStorage : IProgressStorage, IDisposable
     {
         private const float CloudLoadTimeoutSeconds = 5f;
+        private const float CloudRetryDelaySeconds = 10f;
+        private const int MaxCloudRetries = 3;
 
         private readonly IProgressStorage _localStorage;
         private readonly IProgressStorage _cloudStorage;
 
+        private PlayerSaveData _lastSavedData;
         private long _currentRevision;
+        private int _cloudRetries;
+
+        private bool _cloudSnapshotConfirmed;
+        private bool _cloudWriteBlockedForSession;
+        private bool _cloudRetryLimitWarningLogged;
         private bool _isDisposed;
+        private long _bootRevision;
+
         private Tween _loadTimeout;
+        private Tween _retryTween;
 
-        public CompositeProgressStorage(
-            IProgressStorage localStorage,
-            IProgressStorage cloudStorage)
+        private bool CanWriteCloud =>
+            _isDisposed == false
+            && _cloudSnapshotConfirmed
+            && _cloudWriteBlockedForSession == false;
+
+        public CompositeProgressStorage(IProgressStorage localStorage, IProgressStorage cloudStorage)
         {
-            _localStorage = localStorage ??
-                throw new ArgumentNullException(
-                    nameof(localStorage));
+            _localStorage = localStorage ?? throw new ArgumentNullException(nameof(localStorage));
 
-            _cloudStorage = cloudStorage ??
-                throw new ArgumentNullException(
-                    nameof(cloudStorage));
+            _cloudStorage = cloudStorage ?? throw new ArgumentNullException(nameof(cloudStorage));
         }
 
         public void Load(Action<PlayerSaveData> onCompleted)
@@ -42,68 +52,90 @@ namespace WestRicochet.Infrastructure.Persistence
             bool cloudCompleted = false;
             bool completed = false;
 
-            _loadTimeout?.Kill();
-            _loadTimeout = null;
+            CancelLoadTimeout();
+            CancelCloudRetry();
 
             _localStorage.Load(data =>
             {
                 localData = data;
                 localCompleted = true;
 
-                TryCompleteLoad();
+                CompleteLoadIfReady();
             });
 
             _loadTimeout = DOVirtual.DelayedCall(
                 CloudLoadTimeoutSeconds,
                 () =>
                 {
-                    if (completed || _isDisposed)
+                    _loadTimeout = null;
+
+                    if (completed || _isDisposed || cloudCompleted)
                     {
                         return;
                     }
 
                     Debug.LogWarning(
                         "CompositeProgressStorage: cloud load timed out. " +
-                        "Using local save.");
+                        "Using local save. Cloud writes are temporarily blocked.");
 
                     cloudData = null;
+                    _cloudSnapshotConfirmed = false;
                     cloudCompleted = true;
 
-                    TryCompleteLoad();
+                    CompleteLoadIfReady();
+                    ScheduleCloudRetry();
                 },
                 ignoreTimeScale: true);
 
             _cloudStorage.Load(data =>
             {
+                if (_isDisposed)
+                {
+                    return;
+                }
+
+                if (cloudCompleted)
+                {
+                    OnLateCloudArrived(data);
+                    return;
+                }
+
                 cloudData = data;
+                _cloudSnapshotConfirmed = data != null;
                 cloudCompleted = true;
 
-                TryCompleteLoad();
+                CompleteLoadIfReady();
+
+                if (data == null)
+                {
+                    ScheduleCloudRetry();
+                }
             });
 
-            void TryCompleteLoad()
+            void CompleteLoadIfReady()
             {
-                if (completed ||
-                    _isDisposed ||
-                    localCompleted == false ||
-                    cloudCompleted == false)
+                if (completed
+                    || _isDisposed
+                    || localCompleted == false
+                    || cloudCompleted == false)
                 {
                     return;
                 }
 
                 completed = true;
 
-                _loadTimeout?.Kill();
-                _loadTimeout = null;
+                CancelLoadTimeout();
 
                 PlayerSaveData selectedData =
-                    SelectLatest(localData, cloudData);
+                    SelectLatest(localData, cloudData)
+                    ?? new PlayerSaveData();
 
-                selectedData ??= new PlayerSaveData();
+                _currentRevision = Math.Max(0, selectedData.SaveRevision);
 
-                _currentRevision = Math.Max(
-                    0,
-                    selectedData.SaveRevision);
+                selectedData.SaveRevision = _currentRevision;
+
+                _bootRevision = _currentRevision;
+                _lastSavedData = selectedData;
 
                 SynchronizeStorages(
                     selectedData,
@@ -132,9 +164,14 @@ namespace WestRicochet.Infrastructure.Persistence
 
             _currentRevision = nextRevision;
             data.SaveRevision = nextRevision;
+            _lastSavedData = data;
 
             _localStorage.Save(data);
-            _cloudStorage.Save(data);
+
+            if (CanWriteCloud)
+            {
+                _cloudStorage.Save(data);
+            }
         }
 
         public void Flush()
@@ -145,7 +182,11 @@ namespace WestRicochet.Infrastructure.Persistence
             }
 
             _localStorage.Flush();
-            _cloudStorage.Flush();
+
+            if (CanWriteCloud)
+            {
+                _cloudStorage.Flush();
+            }
         }
 
         public void Dispose()
@@ -157,8 +198,8 @@ namespace WestRicochet.Infrastructure.Persistence
 
             _isDisposed = true;
 
-            _loadTimeout?.Kill();
-            _loadTimeout = null;
+            CancelLoadTimeout();
+            CancelCloudRetry();
 
             if (_localStorage is IDisposable localDisposable)
             {
@@ -169,11 +210,11 @@ namespace WestRicochet.Infrastructure.Persistence
             {
                 cloudDisposable.Dispose();
             }
+
+            _lastSavedData = null;
         }
 
-        private static PlayerSaveData SelectLatest(
-            PlayerSaveData localData,
-            PlayerSaveData cloudData)
+        private static PlayerSaveData SelectLatest(PlayerSaveData localData, PlayerSaveData cloudData)
         {
             if (localData == null)
             {
@@ -190,11 +231,13 @@ namespace WestRicochet.Infrastructure.Persistence
                 : cloudData;
         }
 
-        private void SynchronizeStorages(
-            PlayerSaveData selectedData,
-            PlayerSaveData localData,
-            PlayerSaveData cloudData)
+        private void SynchronizeStorages(PlayerSaveData selectedData, PlayerSaveData localData, PlayerSaveData cloudData)
         {
+            if (CanWriteCloud == false)
+            {
+                return;
+            }
+
             try
             {
                 if (ReferenceEquals(selectedData, cloudData))
@@ -213,9 +256,141 @@ namespace WestRicochet.Infrastructure.Persistence
             catch (Exception exception)
             {
                 Debug.LogError(
-                    "Failed to synchronize progress storages: " +
-                    exception.Message);
+                    "CompositeProgressStorage: failed to synchronize " +
+                    $"progress storages. {exception}");
             }
+        }
+
+        private void OnLateCloudArrived(PlayerSaveData lateCloudData)
+        {
+            if (_isDisposed
+                || _cloudWriteBlockedForSession
+                || _cloudSnapshotConfirmed)
+            {
+                return;
+            }
+
+            if (lateCloudData == null)
+            {
+                _cloudSnapshotConfirmed = false;
+                ScheduleCloudRetry();
+                return;
+            }
+
+            CancelCloudRetry();
+
+            if (lateCloudData.SaveRevision > _bootRevision)
+            {
+                _cloudSnapshotConfirmed = false;
+                _cloudWriteBlockedForSession = true;
+
+                Debug.LogWarning(
+                    "CompositeProgressStorage: late cloud snapshot is newer " +
+                    "than the save this session started from. " +
+                    $"Cloud revision: {lateCloudData.SaveRevision}, " +
+                    $"boot revision: {_bootRevision}, " +
+                    $"current local revision: {_currentRevision}. " +
+                    "Cloud writes are blocked for this session.");
+
+                return;
+            }
+
+            if (_lastSavedData == null)
+            {
+                _cloudSnapshotConfirmed = false;
+
+                Debug.LogWarning(
+                    "CompositeProgressStorage: a compatible cloud snapshot " +
+                    "arrived, but there is no local data to synchronize. " +
+                    "Cloud writes remain blocked.");
+
+                return;
+            }
+
+            _cloudSnapshotConfirmed = true;
+
+            try
+            {
+                _cloudStorage.Save(_lastSavedData);
+                _cloudStorage.Flush();
+            }
+            catch (Exception exception)
+            {
+                _cloudSnapshotConfirmed = false;
+
+                Debug.LogError(
+                    "CompositeProgressStorage: failed to synchronize " +
+                    $"late cloud snapshot. {exception}");
+
+                ScheduleCloudRetry();
+            }
+        }
+
+        private void ScheduleCloudRetry()
+        {
+            if (_isDisposed
+                || _cloudWriteBlockedForSession
+                || _cloudSnapshotConfirmed
+                || _retryTween != null)
+            {
+                return;
+            }
+
+            if (_cloudRetries >= MaxCloudRetries)
+            {
+                LogCloudRetryLimitReached();
+                return;
+            }
+
+            _cloudRetries++;
+
+            _retryTween = DOVirtual.DelayedCall(
+                CloudRetryDelaySeconds,
+                RequestCloudRetry,
+                ignoreTimeScale: true);
+        }
+
+        private void RequestCloudRetry()
+        {
+            _retryTween = null;
+
+            if (_isDisposed
+                || _cloudWriteBlockedForSession
+                || _cloudSnapshotConfirmed)
+            {
+                return;
+            }
+
+            _cloudStorage.Load(OnLateCloudArrived);
+
+            ScheduleCloudRetry();
+        }
+
+        private void LogCloudRetryLimitReached()
+        {
+            if (_cloudRetryLimitWarningLogged)
+            {
+                return;
+            }
+
+            _cloudRetryLimitWarningLogged = true;
+
+            Debug.LogWarning(
+                "CompositeProgressStorage: cloud retry limit reached. " +
+                "Cloud writes remain blocked unless a pending request " +
+                "returns a compatible snapshot. Local saving remains active.");
+        }
+
+        private void CancelLoadTimeout()
+        {
+            _loadTimeout?.Kill();
+            _loadTimeout = null;
+        }
+
+        private void CancelCloudRetry()
+        {
+            _retryTween?.Kill();
+            _retryTween = null;
         }
     }
 }

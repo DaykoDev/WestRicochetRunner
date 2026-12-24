@@ -36,7 +36,7 @@ namespace WestRicochet.UI.Presenters
         public event Action LeaderboardRequested;
         public event Action Exited;
 
-        public void HandleStateEntered()
+        public void OnStateEntered()
         {
             _screen.Show();
             _screen.SetLevel(_upgradeService.CurrentLevel);
@@ -45,7 +45,7 @@ namespace WestRicochet.UI.Presenters
             RefreshCoinsReward();
         }
 
-        public void HandleStateExited()
+        public void OnStateExited()
         {
             _screen.Hide();
             Exited?.Invoke();

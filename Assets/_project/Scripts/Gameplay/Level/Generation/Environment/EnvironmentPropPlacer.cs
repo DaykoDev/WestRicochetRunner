@@ -12,9 +12,7 @@ namespace WestRicochet.Gameplay.Level.Generation.Environment
             public readonly Transform Transform;
             public readonly Bounds LocalBounds;
 
-            public SpawnedProp(
-                Transform transform,
-                Bounds localBounds)
+            public SpawnedProp(Transform transform, Bounds localBounds)
             {
                 Transform = transform;
                 LocalBounds = localBounds;

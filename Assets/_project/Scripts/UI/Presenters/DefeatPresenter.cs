@@ -24,13 +24,13 @@ namespace WestRicochet.UI.Presenters
         public event Action MainMenuRequested;
         public event Action RestartRequested;
 
-        public void HandleStateEntered()
+        public void OnStateEntered()
         {
             _screen.Show();
             OnSecondChanceAvailabilityChanged();
         }
 
-        public void HandleStateExited()
+        public void OnStateExited()
         {
             _secondChanceFlow.Cancel();
             _screen.Hide();

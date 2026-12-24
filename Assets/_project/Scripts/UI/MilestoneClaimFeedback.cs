@@ -18,11 +18,11 @@ namespace WestRicochet.UI
 
             if (_milestones != null)
             {
-                _milestones.RewardClaimed += Play;
+                _milestones.RewardClaimed += OnMilestoneClaimed;
             }
         }
 
-        private void Play()
+        private void OnMilestoneClaimed()
         {
             if (_audioSource == null || _coinClip == null)
             {
@@ -41,7 +41,7 @@ namespace WestRicochet.UI
         {
             if (_milestones != null)
             {
-                _milestones.RewardClaimed -= Play;
+                _milestones.RewardClaimed -= OnMilestoneClaimed;
                 _milestones = null;
             }
         }

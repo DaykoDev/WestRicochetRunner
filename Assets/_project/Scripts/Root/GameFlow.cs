@@ -163,8 +163,8 @@ namespace WestRicochet.Root
             _playerHealth.Died += OnPlayerDied;
             _levelGenerator.Finished += OnLevelFinished;
 
-            _runState.Won += OnRunWon;
-            _runState.Lost += OnRunLost;
+            _runState.RunCompleted += OnRunWon;
+            _runState.RunFailed += OnRunLost;
             _runState.Failed += OnRunFailed;
 
             _secondChanceFlow.SecondChanceGranted += OnSecondChanceGranted;
@@ -176,8 +176,8 @@ namespace WestRicochet.Root
             _playerHealth.Died -= OnPlayerDied;
             _levelGenerator.Finished -= OnLevelFinished;
 
-            _runState.Won -= OnRunWon;
-            _runState.Lost -= OnRunLost;
+            _runState.RunCompleted -= OnRunWon;
+            _runState.RunFailed -= OnRunLost;
             _runState.Failed -= OnRunFailed;
 
             _secondChanceFlow.SecondChanceGranted -= OnSecondChanceGranted;
